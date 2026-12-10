@@ -168,14 +168,15 @@ shape: (3, 2)
 
 ```
 trail> edgar.revenue
-  (9 rows × 3 cols)
-shape: (9, 3)
+WARN  W-EDGAR-PERIOD-GAP AAPL has no annual data for 2020 in the requested 2020..2024 window; the 6 most-recent fiscal years fetched do not reach that far back (raise the 'periods' option to fetch more)
+WARN  W-EDGAR-PERIOD-GAP MSFT has no annual data for 2020 in the requested 2020..2024 window; the 6 most-recent fiscal years fetched do not reach that far back (raise the 'periods' option to fetch more)
+  (8 rows × 3 cols)
+shape: (8, 3)
 ┌────────┬─────────────────────┬───────────────┐
-│ entity ┆ time                ┆ __repl_result │
+│ entity ┆ time                ┆ edgar.revenue │
 │ ---    ┆ ---                 ┆ ---           │
 │ str    ┆ datetime[μs]        ┆ f64           │
 ╞════════╪═════════════════════╪═══════════════╡
-│ AAPL   ┆ 2020-12-31 00:00:00 ┆ 2.7452e11     │
 │ AAPL   ┆ 2021-12-31 00:00:00 ┆ 3.6582e11     │
 │ AAPL   ┆ 2022-12-31 00:00:00 ┆ 3.9433e11     │
 │ AAPL   ┆ 2023-12-31 00:00:00 ┆ 3.8328e11     │
@@ -186,14 +187,13 @@ shape: (9, 3)
 │ MSFT   ┆ 2024-12-31 00:00:00 ┆ 2.4512e11     │
 └────────┴─────────────────────┴───────────────┘
 trail> rev = edgar.revenue
-  (9 rows × 3 cols)
-shape: (9, 3)
+  (8 rows × 3 cols)
+shape: (8, 3)
 ┌────────┬─────────────────────┬───────────┐
 │ entity ┆ time                ┆ rev       │
 │ ---    ┆ ---                 ┆ ---       │
 │ str    ┆ datetime[μs]        ┆ f64       │
 ╞════════╪═════════════════════╪═══════════╡
-│ AAPL   ┆ 2020-12-31 00:00:00 ┆ 2.7452e11 │
 │ AAPL   ┆ 2021-12-31 00:00:00 ┆ 3.6582e11 │
 │ AAPL   ┆ 2022-12-31 00:00:00 ┆ 3.9433e11 │
 │ AAPL   ┆ 2023-12-31 00:00:00 ┆ 3.8328e11 │
@@ -223,59 +223,56 @@ shape: (9, 3)
 
 ```
 trail> yoy(edgar.revenue)
-  (9 rows × 3 cols)
-shape: (9, 3)
-┌────────┬─────────────────────┬───────────────┐
-│ entity ┆ time                ┆ __repl_result │
-│ ---    ┆ ---                 ┆ ---           │
-│ str    ┆ datetime[μs]        ┆ f64           │
-╞════════╪═════════════════════╪═══════════════╡
-│ AAPL   ┆ 2020-12-31 00:00:00 ┆ null          │
-│ AAPL   ┆ 2021-12-31 00:00:00 ┆ 0.332594      │
-│ AAPL   ┆ 2022-12-31 00:00:00 ┆ 0.077938      │
-│ AAPL   ┆ 2023-12-31 00:00:00 ┆ -0.028005     │
-│ AAPL   ┆ 2024-12-31 00:00:00 ┆ 0.02022       │
-│ MSFT   ┆ 2021-12-31 00:00:00 ┆ null          │
-│ MSFT   ┆ 2022-12-31 00:00:00 ┆ 0.179561      │
-│ MSFT   ┆ 2023-12-31 00:00:00 ┆ 0.06882       │
-│ MSFT   ┆ 2024-12-31 00:00:00 ┆ 0.1567        │
-└────────┴─────────────────────┴───────────────┘
+  (8 rows × 3 cols)
+shape: (8, 3)
+┌────────┬─────────────────────┬────────────────────┐
+│ entity ┆ time                ┆ yoy(edgar.revenue) │
+│ ---    ┆ ---                 ┆ ---                │
+│ str    ┆ datetime[μs]        ┆ f64                │
+╞════════╪═════════════════════╪════════════════════╡
+│ AAPL   ┆ 2021-12-31 00:00:00 ┆ null               │
+│ AAPL   ┆ 2022-12-31 00:00:00 ┆ 0.077938           │
+│ AAPL   ┆ 2023-12-31 00:00:00 ┆ -0.028005          │
+│ AAPL   ┆ 2024-12-31 00:00:00 ┆ 0.02022            │
+│ MSFT   ┆ 2021-12-31 00:00:00 ┆ null               │
+│ MSFT   ┆ 2022-12-31 00:00:00 ┆ 0.179561           │
+│ MSFT   ┆ 2023-12-31 00:00:00 ┆ 0.06882            │
+│ MSFT   ┆ 2024-12-31 00:00:00 ┆ 0.1567             │
+└────────┴─────────────────────┴────────────────────┘
 trail> gross_margin(edgar.gross_profit, edgar.revenue)
-  (9 rows × 3 cols)
-shape: (9, 3)
-┌────────┬─────────────────────┬───────────────┐
-│ entity ┆ time                ┆ __repl_result │
-│ ---    ┆ ---                 ┆ ---           │
-│ str    ┆ datetime[μs]        ┆ f64           │
-╞════════╪═════════════════════╪═══════════════╡
-│ AAPL   ┆ 2020-12-31 00:00:00 ┆ 0.382332      │
-│ AAPL   ┆ 2021-12-31 00:00:00 ┆ 0.417794      │
-│ AAPL   ┆ 2022-12-31 00:00:00 ┆ 0.433096      │
-│ AAPL   ┆ 2023-12-31 00:00:00 ┆ 0.441311      │
-│ AAPL   ┆ 2024-12-31 00:00:00 ┆ 0.462063      │
-│ MSFT   ┆ 2021-12-31 00:00:00 ┆ 0.689258      │
-│ MSFT   ┆ 2022-12-31 00:00:00 ┆ 0.684017      │
-│ MSFT   ┆ 2023-12-31 00:00:00 ┆ 0.689201      │
-│ MSFT   ┆ 2024-12-31 00:00:00 ┆ 0.697644      │
-└────────┴─────────────────────┴───────────────┘
+  (8 rows × 3 cols)
+shape: (8, 3)
+┌────────┬─────────────────────┬─────────────────────────────────┐
+│ entity ┆ time                ┆ gross_margin(edgar.gross_profi… │
+│ ---    ┆ ---                 ┆ ---                             │
+│ str    ┆ datetime[μs]        ┆ f64                             │
+╞════════╪═════════════════════╪═════════════════════════════════╡
+│ AAPL   ┆ 2021-12-31 00:00:00 ┆ 0.417794                        │
+│ AAPL   ┆ 2022-12-31 00:00:00 ┆ 0.433096                        │
+│ AAPL   ┆ 2023-12-31 00:00:00 ┆ 0.441311                        │
+│ AAPL   ┆ 2024-12-31 00:00:00 ┆ 0.462063                        │
+│ MSFT   ┆ 2021-12-31 00:00:00 ┆ 0.689258                        │
+│ MSFT   ┆ 2022-12-31 00:00:00 ┆ 0.684017                        │
+│ MSFT   ┆ 2023-12-31 00:00:00 ┆ 0.689201                        │
+│ MSFT   ┆ 2024-12-31 00:00:00 ┆ 0.697644                        │
+└────────┴─────────────────────┴─────────────────────────────────┘
 trail> net_margin(edgar.net_income, edgar.revenue)
-  (9 rows × 3 cols)
-shape: (9, 3)
-┌────────┬─────────────────────┬───────────────┐
-│ entity ┆ time                ┆ __repl_result │
-│ ---    ┆ ---                 ┆ ---           │
-│ str    ┆ datetime[μs]        ┆ f64           │
-╞════════╪═════════════════════╪═══════════════╡
-│ AAPL   ┆ 2020-12-31 00:00:00 ┆ 0.209136      │
-│ AAPL   ┆ 2021-12-31 00:00:00 ┆ 0.258818      │
-│ AAPL   ┆ 2022-12-31 00:00:00 ┆ 0.253096      │
-│ AAPL   ┆ 2023-12-31 00:00:00 ┆ 0.253062      │
-│ AAPL   ┆ 2024-12-31 00:00:00 ┆ 0.239713      │
-│ MSFT   ┆ 2021-12-31 00:00:00 ┆ 0.364517      │
-│ MSFT   ┆ 2022-12-31 00:00:00 ┆ 0.366863      │
-│ MSFT   ┆ 2023-12-31 00:00:00 ┆ 0.341462      │
-│ MSFT   ┆ 2024-12-31 00:00:00 ┆ 0.35956       │
-└────────┴─────────────────────┴───────────────┘
+  (8 rows × 3 cols)
+shape: (8, 3)
+┌────────┬─────────────────────┬─────────────────────────────────┐
+│ entity ┆ time                ┆ net_margin(edgar.net_income, e… │
+│ ---    ┆ ---                 ┆ ---                             │
+│ str    ┆ datetime[μs]        ┆ f64                             │
+╞════════╪═════════════════════╪═════════════════════════════════╡
+│ AAPL   ┆ 2021-12-31 00:00:00 ┆ 0.258818                        │
+│ AAPL   ┆ 2022-12-31 00:00:00 ┆ 0.253096                        │
+│ AAPL   ┆ 2023-12-31 00:00:00 ┆ 0.253062                        │
+│ AAPL   ┆ 2024-12-31 00:00:00 ┆ 0.239713                        │
+│ MSFT   ┆ 2021-12-31 00:00:00 ┆ 0.364517                        │
+│ MSFT   ┆ 2022-12-31 00:00:00 ┆ 0.366863                        │
+│ MSFT   ┆ 2023-12-31 00:00:00 ┆ 0.341462                        │
+│ MSFT   ┆ 2024-12-31 00:00:00 ┆ 0.35956                         │
+└────────┴─────────────────────┴─────────────────────────────────┘
 ```
 
 - `yoy(x)` is the stdlib one-arg YoY (it wraps `lag(x, 1)`); `gross_margin`/`net_margin` take **(numerator, denominator)**.
@@ -289,259 +286,245 @@ One session covering the function suite — temporal, cross-sectional, math, and
 
 ```
 trail> lag(edgar.cfo, 2)
-  (9 rows × 3 cols)
-shape: (9, 3)
-┌────────┬─────────────────────┬───────────────┐
-│ entity ┆ time                ┆ __repl_result │
-│ ---    ┆ ---                 ┆ ---           │
-│ str    ┆ datetime[μs]        ┆ f64           │
-╞════════╪═════════════════════╪═══════════════╡
-│ AAPL   ┆ 2020-12-31 00:00:00 ┆ null          │
-│ AAPL   ┆ 2021-12-31 00:00:00 ┆ null          │
-│ AAPL   ┆ 2022-12-31 00:00:00 ┆ 8.0674e10     │
-│ AAPL   ┆ 2023-12-31 00:00:00 ┆ 1.0404e11     │
-│ AAPL   ┆ 2024-12-31 00:00:00 ┆ 1.2215e11     │
-│ MSFT   ┆ 2021-12-31 00:00:00 ┆ null          │
-│ MSFT   ┆ 2022-12-31 00:00:00 ┆ null          │
-│ MSFT   ┆ 2023-12-31 00:00:00 ┆ 7.6740e10     │
-│ MSFT   ┆ 2024-12-31 00:00:00 ┆ 8.9035e10     │
-└────────┴─────────────────────┴───────────────┘
+  (8 rows × 3 cols)
+shape: (8, 3)
+┌────────┬─────────────────────┬───────────────────┐
+│ entity ┆ time                ┆ lag(edgar.cfo, 2) │
+│ ---    ┆ ---                 ┆ ---               │
+│ str    ┆ datetime[μs]        ┆ f64               │
+╞════════╪═════════════════════╪═══════════════════╡
+│ AAPL   ┆ 2021-12-31 00:00:00 ┆ null              │
+│ AAPL   ┆ 2022-12-31 00:00:00 ┆ null              │
+│ AAPL   ┆ 2023-12-31 00:00:00 ┆ 1.0404e11         │
+│ AAPL   ┆ 2024-12-31 00:00:00 ┆ 1.2215e11         │
+│ MSFT   ┆ 2021-12-31 00:00:00 ┆ null              │
+│ MSFT   ┆ 2022-12-31 00:00:00 ┆ null              │
+│ MSFT   ┆ 2023-12-31 00:00:00 ┆ 7.6740e10         │
+│ MSFT   ┆ 2024-12-31 00:00:00 ┆ 8.9035e10         │
+└────────┴─────────────────────┴───────────────────┘
 trail> ttm(edgar.revenue)
-  (9 rows × 3 cols)
-shape: (9, 3)
-┌────────┬─────────────────────┬───────────────┐
-│ entity ┆ time                ┆ __repl_result │
-│ ---    ┆ ---                 ┆ ---           │
-│ str    ┆ datetime[μs]        ┆ f64           │
-╞════════╪═════════════════════╪═══════════════╡
-│ AAPL   ┆ 2020-12-31 00:00:00 ┆ 2.7452e11     │
-│ AAPL   ┆ 2021-12-31 00:00:00 ┆ 3.6582e11     │
-│ AAPL   ┆ 2022-12-31 00:00:00 ┆ 3.9433e11     │
-│ AAPL   ┆ 2023-12-31 00:00:00 ┆ 3.8328e11     │
-│ AAPL   ┆ 2024-12-31 00:00:00 ┆ 3.9104e11     │
-│ MSFT   ┆ 2021-12-31 00:00:00 ┆ 1.6809e11     │
-│ MSFT   ┆ 2022-12-31 00:00:00 ┆ 1.9827e11     │
-│ MSFT   ┆ 2023-12-31 00:00:00 ┆ 2.1192e11     │
-│ MSFT   ┆ 2024-12-31 00:00:00 ┆ 2.4512e11     │
-└────────┴─────────────────────┴───────────────┘
+  (8 rows × 3 cols)
+shape: (8, 3)
+┌────────┬─────────────────────┬────────────────────┐
+│ entity ┆ time                ┆ ttm(edgar.revenue) │
+│ ---    ┆ ---                 ┆ ---                │
+│ str    ┆ datetime[μs]        ┆ f64                │
+╞════════╪═════════════════════╪════════════════════╡
+│ AAPL   ┆ 2021-12-31 00:00:00 ┆ 3.6582e11          │
+│ AAPL   ┆ 2022-12-31 00:00:00 ┆ 3.9433e11          │
+│ AAPL   ┆ 2023-12-31 00:00:00 ┆ 3.8328e11          │
+│ AAPL   ┆ 2024-12-31 00:00:00 ┆ 3.9104e11          │
+│ MSFT   ┆ 2021-12-31 00:00:00 ┆ 1.6809e11          │
+│ MSFT   ┆ 2022-12-31 00:00:00 ┆ 1.9827e11          │
+│ MSFT   ┆ 2023-12-31 00:00:00 ┆ 2.1192e11          │
+│ MSFT   ┆ 2024-12-31 00:00:00 ┆ 2.4512e11          │
+└────────┴─────────────────────┴────────────────────┘
 trail> roll_mean(edgar.revenue, 3)
-  (9 rows × 3 cols)
-shape: (9, 3)
-┌────────┬─────────────────────┬───────────────┐
-│ entity ┆ time                ┆ __repl_result │
-│ ---    ┆ ---                 ┆ ---           │
-│ str    ┆ datetime[μs]        ┆ f64           │
-╞════════╪═════════════════════╪═══════════════╡
-│ AAPL   ┆ 2020-12-31 00:00:00 ┆ null          │
-│ AAPL   ┆ 2021-12-31 00:00:00 ┆ null          │
-│ AAPL   ┆ 2022-12-31 00:00:00 ┆ 3.4489e11     │
-│ AAPL   ┆ 2023-12-31 00:00:00 ┆ 3.8114e11     │
-│ AAPL   ┆ 2024-12-31 00:00:00 ┆ 3.8955e11     │
-│ MSFT   ┆ 2021-12-31 00:00:00 ┆ null          │
-│ MSFT   ┆ 2022-12-31 00:00:00 ┆ null          │
-│ MSFT   ┆ 2023-12-31 00:00:00 ┆ 1.9276e11     │
-│ MSFT   ┆ 2024-12-31 00:00:00 ┆ 2.1844e11     │
-└────────┴─────────────────────┴───────────────┘
+  (8 rows × 3 cols)
+shape: (8, 3)
+┌────────┬─────────────────────┬─────────────────────────────┐
+│ entity ┆ time                ┆ roll_mean(edgar.revenue, 3) │
+│ ---    ┆ ---                 ┆ ---                         │
+│ str    ┆ datetime[μs]        ┆ f64                         │
+╞════════╪═════════════════════╪═════════════════════════════╡
+│ AAPL   ┆ 2021-12-31 00:00:00 ┆ null                        │
+│ AAPL   ┆ 2022-12-31 00:00:00 ┆ null                        │
+│ AAPL   ┆ 2023-12-31 00:00:00 ┆ 3.8114e11                   │
+│ AAPL   ┆ 2024-12-31 00:00:00 ┆ 3.8955e11                   │
+│ MSFT   ┆ 2021-12-31 00:00:00 ┆ null                        │
+│ MSFT   ┆ 2022-12-31 00:00:00 ┆ null                        │
+│ MSFT   ┆ 2023-12-31 00:00:00 ┆ 1.9276e11                   │
+│ MSFT   ┆ 2024-12-31 00:00:00 ┆ 2.1844e11                   │
+└────────┴─────────────────────┴─────────────────────────────┘
 trail> cagr(edgar.revenue, 3)
-  (9 rows × 3 cols)
-shape: (9, 3)
-┌────────┬─────────────────────┬───────────────┐
-│ entity ┆ time                ┆ __repl_result │
-│ ---    ┆ ---                 ┆ ---           │
-│ str    ┆ datetime[μs]        ┆ f64           │
-╞════════╪═════════════════════╪═══════════════╡
-│ AAPL   ┆ 2020-12-31 00:00:00 ┆ null          │
-│ AAPL   ┆ 2021-12-31 00:00:00 ┆ null          │
-│ AAPL   ┆ 2022-12-31 00:00:00 ┆ null          │
-│ AAPL   ┆ 2023-12-31 00:00:00 ┆ 0.117683      │
-│ AAPL   ┆ 2024-12-31 00:00:00 ┆ 0.02247       │
-│ MSFT   ┆ 2021-12-31 00:00:00 ┆ null          │
-│ MSFT   ┆ 2022-12-31 00:00:00 ┆ null          │
-│ MSFT   ┆ 2023-12-31 00:00:00 ┆ null          │
-│ MSFT   ┆ 2024-12-31 00:00:00 ┆ 0.134006      │
-└────────┴─────────────────────┴───────────────┘
+  (8 rows × 3 cols)
+shape: (8, 3)
+┌────────┬─────────────────────┬────────────────────────┐
+│ entity ┆ time                ┆ cagr(edgar.revenue, 3) │
+│ ---    ┆ ---                 ┆ ---                    │
+│ str    ┆ datetime[μs]        ┆ f64                    │
+╞════════╪═════════════════════╪════════════════════════╡
+│ AAPL   ┆ 2021-12-31 00:00:00 ┆ null                   │
+│ AAPL   ┆ 2022-12-31 00:00:00 ┆ null                   │
+│ AAPL   ┆ 2023-12-31 00:00:00 ┆ null                   │
+│ AAPL   ┆ 2024-12-31 00:00:00 ┆ 0.02247                │
+│ MSFT   ┆ 2021-12-31 00:00:00 ┆ null                   │
+│ MSFT   ┆ 2022-12-31 00:00:00 ┆ null                   │
+│ MSFT   ┆ 2023-12-31 00:00:00 ┆ null                   │
+│ MSFT   ┆ 2024-12-31 00:00:00 ┆ 0.134006               │
+└────────┴─────────────────────┴────────────────────────┘
 trail> cumsum(edgar.cfo)
-  (9 rows × 3 cols)
-shape: (9, 3)
-┌────────┬─────────────────────┬───────────────┐
-│ entity ┆ time                ┆ __repl_result │
-│ ---    ┆ ---                 ┆ ---           │
-│ str    ┆ datetime[μs]        ┆ f64           │
-╞════════╪═════════════════════╪═══════════════╡
-│ AAPL   ┆ 2020-12-31 00:00:00 ┆ 8.0674e10     │
-│ AAPL   ┆ 2021-12-31 00:00:00 ┆ 1.8471e11     │
-│ AAPL   ┆ 2022-12-31 00:00:00 ┆ 3.0686e11     │
-│ AAPL   ┆ 2023-12-31 00:00:00 ┆ 4.1741e11     │
-│ AAPL   ┆ 2024-12-31 00:00:00 ┆ 5.3566e11     │
-│ MSFT   ┆ 2021-12-31 00:00:00 ┆ 7.6740e10     │
-│ MSFT   ┆ 2022-12-31 00:00:00 ┆ 1.6578e11     │
-│ MSFT   ┆ 2023-12-31 00:00:00 ┆ 2.5336e11     │
-│ MSFT   ┆ 2024-12-31 00:00:00 ┆ 3.7190e11     │
-└────────┴─────────────────────┴───────────────┘
+  (8 rows × 3 cols)
+shape: (8, 3)
+┌────────┬─────────────────────┬───────────────────┐
+│ entity ┆ time                ┆ cumsum(edgar.cfo) │
+│ ---    ┆ ---                 ┆ ---               │
+│ str    ┆ datetime[μs]        ┆ f64               │
+╞════════╪═════════════════════╪═══════════════════╡
+│ AAPL   ┆ 2021-12-31 00:00:00 ┆ 1.0404e11         │
+│ AAPL   ┆ 2022-12-31 00:00:00 ┆ 2.2619e11         │
+│ AAPL   ┆ 2023-12-31 00:00:00 ┆ 3.3673e11         │
+│ AAPL   ┆ 2024-12-31 00:00:00 ┆ 4.5499e11         │
+│ MSFT   ┆ 2021-12-31 00:00:00 ┆ 7.6740e10         │
+│ MSFT   ┆ 2022-12-31 00:00:00 ┆ 1.6578e11         │
+│ MSFT   ┆ 2023-12-31 00:00:00 ┆ 2.5336e11         │
+│ MSFT   ┆ 2024-12-31 00:00:00 ┆ 3.7190e11         │
+└────────┴─────────────────────┴───────────────────┘
 trail> ts_mean(edgar.revenue)
-  (9 rows × 3 cols)
-shape: (9, 3)
-┌────────┬─────────────────────┬───────────────┐
-│ entity ┆ time                ┆ __repl_result │
-│ ---    ┆ ---                 ┆ ---           │
-│ str    ┆ datetime[μs]        ┆ f64           │
-╞════════╪═════════════════════╪═══════════════╡
-│ AAPL   ┆ 2020-12-31 00:00:00 ┆ 3.6180e11     │
-│ AAPL   ┆ 2021-12-31 00:00:00 ┆ 3.6180e11     │
-│ AAPL   ┆ 2022-12-31 00:00:00 ┆ 3.6180e11     │
-│ AAPL   ┆ 2023-12-31 00:00:00 ┆ 3.6180e11     │
-│ AAPL   ┆ 2024-12-31 00:00:00 ┆ 3.6180e11     │
-│ MSFT   ┆ 2021-12-31 00:00:00 ┆ 2.0585e11     │
-│ MSFT   ┆ 2022-12-31 00:00:00 ┆ 2.0585e11     │
-│ MSFT   ┆ 2023-12-31 00:00:00 ┆ 2.0585e11     │
-│ MSFT   ┆ 2024-12-31 00:00:00 ┆ 2.0585e11     │
-└────────┴─────────────────────┴───────────────┘
+  (8 rows × 3 cols)
+shape: (8, 3)
+┌────────┬─────────────────────┬────────────────────────┐
+│ entity ┆ time                ┆ ts_mean(edgar.revenue) │
+│ ---    ┆ ---                 ┆ ---                    │
+│ str    ┆ datetime[μs]        ┆ f64                    │
+╞════════╪═════════════════════╪════════════════════════╡
+│ AAPL   ┆ 2021-12-31 00:00:00 ┆ 3.8362e11              │
+│ AAPL   ┆ 2022-12-31 00:00:00 ┆ 3.8362e11              │
+│ AAPL   ┆ 2023-12-31 00:00:00 ┆ 3.8362e11              │
+│ AAPL   ┆ 2024-12-31 00:00:00 ┆ 3.8362e11              │
+│ MSFT   ┆ 2021-12-31 00:00:00 ┆ 2.0585e11              │
+│ MSFT   ┆ 2022-12-31 00:00:00 ┆ 2.0585e11              │
+│ MSFT   ┆ 2023-12-31 00:00:00 ┆ 2.0585e11              │
+│ MSFT   ┆ 2024-12-31 00:00:00 ┆ 2.0585e11              │
+└────────┴─────────────────────┴────────────────────────┘
 trail> drawdown(edgar.revenue)
-  (9 rows × 3 cols)
-shape: (9, 3)
-┌────────┬─────────────────────┬───────────────┐
-│ entity ┆ time                ┆ __repl_result │
-│ ---    ┆ ---                 ┆ ---           │
-│ str    ┆ datetime[μs]        ┆ f64           │
-╞════════╪═════════════════════╪═══════════════╡
-│ AAPL   ┆ 2020-12-31 00:00:00 ┆ 0.0           │
-│ AAPL   ┆ 2021-12-31 00:00:00 ┆ 0.0           │
-│ AAPL   ┆ 2022-12-31 00:00:00 ┆ 0.0           │
-│ AAPL   ┆ 2023-12-31 00:00:00 ┆ -0.028005     │
-│ AAPL   ┆ 2024-12-31 00:00:00 ┆ -0.008351     │
-│ MSFT   ┆ 2021-12-31 00:00:00 ┆ 0.0           │
-│ MSFT   ┆ 2022-12-31 00:00:00 ┆ 0.0           │
-│ MSFT   ┆ 2023-12-31 00:00:00 ┆ 0.0           │
-│ MSFT   ┆ 2024-12-31 00:00:00 ┆ 0.0           │
-└────────┴─────────────────────┴───────────────┘
+  (8 rows × 3 cols)
+shape: (8, 3)
+┌────────┬─────────────────────┬─────────────────────────┐
+│ entity ┆ time                ┆ drawdown(edgar.revenue) │
+│ ---    ┆ ---                 ┆ ---                     │
+│ str    ┆ datetime[μs]        ┆ f64                     │
+╞════════╪═════════════════════╪═════════════════════════╡
+│ AAPL   ┆ 2021-12-31 00:00:00 ┆ 0.0                     │
+│ AAPL   ┆ 2022-12-31 00:00:00 ┆ 0.0                     │
+│ AAPL   ┆ 2023-12-31 00:00:00 ┆ -0.028005               │
+│ AAPL   ┆ 2024-12-31 00:00:00 ┆ -0.008351               │
+│ MSFT   ┆ 2021-12-31 00:00:00 ┆ 0.0                     │
+│ MSFT   ┆ 2022-12-31 00:00:00 ┆ 0.0                     │
+│ MSFT   ┆ 2023-12-31 00:00:00 ┆ 0.0                     │
+│ MSFT   ┆ 2024-12-31 00:00:00 ┆ 0.0                     │
+└────────┴─────────────────────┴─────────────────────────┘
 trail> rank(edgar.revenue)
-  (9 rows × 3 cols)
-shape: (9, 3)
-┌────────┬─────────────────────┬───────────────┐
-│ entity ┆ time                ┆ __repl_result │
-│ ---    ┆ ---                 ┆ ---           │
-│ str    ┆ datetime[μs]        ┆ f64           │
-╞════════╪═════════════════════╪═══════════════╡
-│ AAPL   ┆ 2020-12-31 00:00:00 ┆ 1.0           │
-│ AAPL   ┆ 2021-12-31 00:00:00 ┆ 2.0           │
-│ AAPL   ┆ 2022-12-31 00:00:00 ┆ 2.0           │
-│ AAPL   ┆ 2023-12-31 00:00:00 ┆ 2.0           │
-│ AAPL   ┆ 2024-12-31 00:00:00 ┆ 2.0           │
-│ MSFT   ┆ 2021-12-31 00:00:00 ┆ 1.0           │
-│ MSFT   ┆ 2022-12-31 00:00:00 ┆ 1.0           │
-│ MSFT   ┆ 2023-12-31 00:00:00 ┆ 1.0           │
-│ MSFT   ┆ 2024-12-31 00:00:00 ┆ 1.0           │
-└────────┴─────────────────────┴───────────────┘
+  (8 rows × 3 cols)
+shape: (8, 3)
+┌────────┬─────────────────────┬─────────────────────┐
+│ entity ┆ time                ┆ rank(edgar.revenue) │
+│ ---    ┆ ---                 ┆ ---                 │
+│ str    ┆ datetime[μs]        ┆ f64                 │
+╞════════╪═════════════════════╪═════════════════════╡
+│ AAPL   ┆ 2021-12-31 00:00:00 ┆ 2.0                 │
+│ AAPL   ┆ 2022-12-31 00:00:00 ┆ 2.0                 │
+│ AAPL   ┆ 2023-12-31 00:00:00 ┆ 2.0                 │
+│ AAPL   ┆ 2024-12-31 00:00:00 ┆ 2.0                 │
+│ MSFT   ┆ 2021-12-31 00:00:00 ┆ 1.0                 │
+│ MSFT   ┆ 2022-12-31 00:00:00 ┆ 1.0                 │
+│ MSFT   ┆ 2023-12-31 00:00:00 ┆ 1.0                 │
+│ MSFT   ┆ 2024-12-31 00:00:00 ┆ 1.0                 │
+└────────┴─────────────────────┴─────────────────────┘
 trail> zscore(edgar.revenue)
-  (9 rows × 3 cols)
-shape: (9, 3)
-┌────────┬─────────────────────┬───────────────┐
-│ entity ┆ time                ┆ __repl_result │
-│ ---    ┆ ---                 ┆ ---           │
-│ str    ┆ datetime[μs]        ┆ f64           │
-╞════════╪═════════════════════╪═══════════════╡
-│ AAPL   ┆ 2020-12-31 00:00:00 ┆ null          │
-│ AAPL   ┆ 2021-12-31 00:00:00 ┆ 0.707107      │
-│ AAPL   ┆ 2022-12-31 00:00:00 ┆ 0.707107      │
-│ AAPL   ┆ 2023-12-31 00:00:00 ┆ 0.707107      │
-│ AAPL   ┆ 2024-12-31 00:00:00 ┆ 0.707107      │
-│ MSFT   ┆ 2021-12-31 00:00:00 ┆ -0.707107     │
-│ MSFT   ┆ 2022-12-31 00:00:00 ┆ -0.707107     │
-│ MSFT   ┆ 2023-12-31 00:00:00 ┆ -0.707107     │
-│ MSFT   ┆ 2024-12-31 00:00:00 ┆ -0.707107     │
-└────────┴─────────────────────┴───────────────┘
+  (8 rows × 3 cols)
+shape: (8, 3)
+┌────────┬─────────────────────┬───────────────────────┐
+│ entity ┆ time                ┆ zscore(edgar.revenue) │
+│ ---    ┆ ---                 ┆ ---                   │
+│ str    ┆ datetime[μs]        ┆ f64                   │
+╞════════╪═════════════════════╪═══════════════════════╡
+│ AAPL   ┆ 2021-12-31 00:00:00 ┆ 0.707107              │
+│ AAPL   ┆ 2022-12-31 00:00:00 ┆ 0.707107              │
+│ AAPL   ┆ 2023-12-31 00:00:00 ┆ 0.707107              │
+│ AAPL   ┆ 2024-12-31 00:00:00 ┆ 0.707107              │
+│ MSFT   ┆ 2021-12-31 00:00:00 ┆ -0.707107             │
+│ MSFT   ┆ 2022-12-31 00:00:00 ┆ -0.707107             │
+│ MSFT   ┆ 2023-12-31 00:00:00 ┆ -0.707107             │
+│ MSFT   ┆ 2024-12-31 00:00:00 ┆ -0.707107             │
+└────────┴─────────────────────┴───────────────────────┘
 trail> xs_mean(edgar.revenue)
-  (9 rows × 3 cols)
-shape: (9, 3)
-┌────────┬─────────────────────┬───────────────┐
-│ entity ┆ time                ┆ __repl_result │
-│ ---    ┆ ---                 ┆ ---           │
-│ str    ┆ datetime[μs]        ┆ f64           │
-╞════════╪═════════════════════╪═══════════════╡
-│ AAPL   ┆ 2020-12-31 00:00:00 ┆ 2.7452e11     │
-│ AAPL   ┆ 2021-12-31 00:00:00 ┆ 2.6695e11     │
-│ AAPL   ┆ 2022-12-31 00:00:00 ┆ 2.9630e11     │
-│ AAPL   ┆ 2023-12-31 00:00:00 ┆ 2.9760e11     │
-│ AAPL   ┆ 2024-12-31 00:00:00 ┆ 3.1808e11     │
-│ MSFT   ┆ 2021-12-31 00:00:00 ┆ 2.6695e11     │
-│ MSFT   ┆ 2022-12-31 00:00:00 ┆ 2.9630e11     │
-│ MSFT   ┆ 2023-12-31 00:00:00 ┆ 2.9760e11     │
-│ MSFT   ┆ 2024-12-31 00:00:00 ┆ 3.1808e11     │
-└────────┴─────────────────────┴───────────────┘
+  (8 rows × 3 cols)
+shape: (8, 3)
+┌────────┬─────────────────────┬────────────────────────┐
+│ entity ┆ time                ┆ xs_mean(edgar.revenue) │
+│ ---    ┆ ---                 ┆ ---                    │
+│ str    ┆ datetime[μs]        ┆ f64                    │
+╞════════╪═════════════════════╪════════════════════════╡
+│ AAPL   ┆ 2021-12-31 00:00:00 ┆ 2.6695e11              │
+│ AAPL   ┆ 2022-12-31 00:00:00 ┆ 2.9630e11              │
+│ AAPL   ┆ 2023-12-31 00:00:00 ┆ 2.9760e11              │
+│ AAPL   ┆ 2024-12-31 00:00:00 ┆ 3.1808e11              │
+│ MSFT   ┆ 2021-12-31 00:00:00 ┆ 2.6695e11              │
+│ MSFT   ┆ 2022-12-31 00:00:00 ┆ 2.9630e11              │
+│ MSFT   ┆ 2023-12-31 00:00:00 ┆ 2.9760e11              │
+│ MSFT   ┆ 2024-12-31 00:00:00 ┆ 3.1808e11              │
+└────────┴─────────────────────┴────────────────────────┘
 trail> pctile(edgar.revenue)
-  (9 rows × 3 cols)
-shape: (9, 3)
-┌────────┬─────────────────────┬───────────────┐
-│ entity ┆ time                ┆ __repl_result │
-│ ---    ┆ ---                 ┆ ---           │
-│ str    ┆ datetime[μs]        ┆ f64           │
-╞════════╪═════════════════════╪═══════════════╡
-│ AAPL   ┆ 2020-12-31 00:00:00 ┆ null          │
-│ AAPL   ┆ 2021-12-31 00:00:00 ┆ 1.0           │
-│ AAPL   ┆ 2022-12-31 00:00:00 ┆ 1.0           │
-│ AAPL   ┆ 2023-12-31 00:00:00 ┆ 1.0           │
-│ AAPL   ┆ 2024-12-31 00:00:00 ┆ 1.0           │
-│ MSFT   ┆ 2021-12-31 00:00:00 ┆ 0.0           │
-│ MSFT   ┆ 2022-12-31 00:00:00 ┆ 0.0           │
-│ MSFT   ┆ 2023-12-31 00:00:00 ┆ 0.0           │
-│ MSFT   ┆ 2024-12-31 00:00:00 ┆ 0.0           │
-└────────┴─────────────────────┴───────────────┘
+  (8 rows × 3 cols)
+shape: (8, 3)
+┌────────┬─────────────────────┬───────────────────────┐
+│ entity ┆ time                ┆ pctile(edgar.revenue) │
+│ ---    ┆ ---                 ┆ ---                   │
+│ str    ┆ datetime[μs]        ┆ f64                   │
+╞════════╪═════════════════════╪═══════════════════════╡
+│ AAPL   ┆ 2021-12-31 00:00:00 ┆ 1.0                   │
+│ AAPL   ┆ 2022-12-31 00:00:00 ┆ 1.0                   │
+│ AAPL   ┆ 2023-12-31 00:00:00 ┆ 1.0                   │
+│ AAPL   ┆ 2024-12-31 00:00:00 ┆ 1.0                   │
+│ MSFT   ┆ 2021-12-31 00:00:00 ┆ 0.0                   │
+│ MSFT   ┆ 2022-12-31 00:00:00 ┆ 0.0                   │
+│ MSFT   ┆ 2023-12-31 00:00:00 ┆ 0.0                   │
+│ MSFT   ┆ 2024-12-31 00:00:00 ┆ 0.0                   │
+└────────┴─────────────────────┴───────────────────────┘
 trail> edgar.cogs / edgar.revenue
-  (9 rows × 3 cols)
-shape: (9, 3)
-┌────────┬─────────────────────┬───────────────┐
-│ entity ┆ time                ┆ __repl_result │
-│ ---    ┆ ---                 ┆ ---           │
-│ str    ┆ datetime[μs]        ┆ f64           │
-╞════════╪═════════════════════╪═══════════════╡
-│ AAPL   ┆ 2020-12-31 00:00:00 ┆ 0.617668      │
-│ AAPL   ┆ 2021-12-31 00:00:00 ┆ 0.582206      │
-│ AAPL   ┆ 2022-12-31 00:00:00 ┆ 0.566904      │
-│ AAPL   ┆ 2023-12-31 00:00:00 ┆ 0.558689      │
-│ AAPL   ┆ 2024-12-31 00:00:00 ┆ 0.537937      │
-│ MSFT   ┆ 2021-12-31 00:00:00 ┆ 0.310742      │
-│ MSFT   ┆ 2022-12-31 00:00:00 ┆ 0.315983      │
-│ MSFT   ┆ 2023-12-31 00:00:00 ┆ 0.310799      │
-│ MSFT   ┆ 2024-12-31 00:00:00 ┆ 0.302356      │
-└────────┴─────────────────────┴───────────────┘
+  (8 rows × 3 cols)
+shape: (8, 3)
+┌────────┬─────────────────────┬────────────────────────────┐
+│ entity ┆ time                ┆ edgar.cogs / edgar.revenue │
+│ ---    ┆ ---                 ┆ ---                        │
+│ str    ┆ datetime[μs]        ┆ f64                        │
+╞════════╪═════════════════════╪════════════════════════════╡
+│ AAPL   ┆ 2021-12-31 00:00:00 ┆ 0.582206                   │
+│ AAPL   ┆ 2022-12-31 00:00:00 ┆ 0.566904                   │
+│ AAPL   ┆ 2023-12-31 00:00:00 ┆ 0.558689                   │
+│ AAPL   ┆ 2024-12-31 00:00:00 ┆ 0.537937                   │
+│ MSFT   ┆ 2021-12-31 00:00:00 ┆ 0.310742                   │
+│ MSFT   ┆ 2022-12-31 00:00:00 ┆ 0.315983                   │
+│ MSFT   ┆ 2023-12-31 00:00:00 ┆ 0.310799                   │
+│ MSFT   ┆ 2024-12-31 00:00:00 ┆ 0.302356                   │
+└────────┴─────────────────────┴────────────────────────────┘
 trail> log(edgar.revenue)
-  (9 rows × 3 cols)
-shape: (9, 3)
-┌────────┬─────────────────────┬───────────────┐
-│ entity ┆ time                ┆ __repl_result │
-│ ---    ┆ ---                 ┆ ---           │
-│ str    ┆ datetime[μs]        ┆ f64           │
-╞════════╪═════════════════════╪═══════════════╡
-│ AAPL   ┆ 2020-12-31 00:00:00 ┆ 26.338272     │
-│ AAPL   ┆ 2021-12-31 00:00:00 ┆ 26.625399     │
-│ AAPL   ┆ 2022-12-31 00:00:00 ┆ 26.700449     │
-│ AAPL   ┆ 2023-12-31 00:00:00 ┆ 26.672045     │
-│ AAPL   ┆ 2024-12-31 00:00:00 ┆ 26.692063     │
-│ MSFT   ┆ 2021-12-31 00:00:00 ┆ 25.847753     │
-│ MSFT   ┆ 2022-12-31 00:00:00 ┆ 26.012896     │
-│ MSFT   ┆ 2023-12-31 00:00:00 ┆ 26.079451     │
-│ MSFT   ┆ 2024-12-31 00:00:00 ┆ 26.225022     │
-└────────┴─────────────────────┴───────────────┘
+  (8 rows × 3 cols)
+shape: (8, 3)
+┌────────┬─────────────────────┬────────────────────┐
+│ entity ┆ time                ┆ log(edgar.revenue) │
+│ ---    ┆ ---                 ┆ ---                │
+│ str    ┆ datetime[μs]        ┆ f64                │
+╞════════╪═════════════════════╪════════════════════╡
+│ AAPL   ┆ 2021-12-31 00:00:00 ┆ 26.625399          │
+│ AAPL   ┆ 2022-12-31 00:00:00 ┆ 26.700449          │
+│ AAPL   ┆ 2023-12-31 00:00:00 ┆ 26.672045          │
+│ AAPL   ┆ 2024-12-31 00:00:00 ┆ 26.692063          │
+│ MSFT   ┆ 2021-12-31 00:00:00 ┆ 25.847753          │
+│ MSFT   ┆ 2022-12-31 00:00:00 ┆ 26.012896          │
+│ MSFT   ┆ 2023-12-31 00:00:00 ┆ 26.079451          │
+│ MSFT   ┆ 2024-12-31 00:00:00 ┆ 26.225022          │
+└────────┴─────────────────────┴────────────────────┘
 trail> def dbl(x) = x * 2
   (no output)
 trail> dbl(edgar.revenue)
-  (9 rows × 3 cols)
-shape: (9, 3)
-┌────────┬─────────────────────┬───────────────┐
-│ entity ┆ time                ┆ __repl_result │
-│ ---    ┆ ---                 ┆ ---           │
-│ str    ┆ datetime[μs]        ┆ f64           │
-╞════════╪═════════════════════╪═══════════════╡
-│ AAPL   ┆ 2020-12-31 00:00:00 ┆ 5.4903e11     │
-│ AAPL   ┆ 2021-12-31 00:00:00 ┆ 7.3163e11     │
-│ AAPL   ┆ 2022-12-31 00:00:00 ┆ 7.8866e11     │
-│ AAPL   ┆ 2023-12-31 00:00:00 ┆ 7.6657e11     │
-│ AAPL   ┆ 2024-12-31 00:00:00 ┆ 7.8207e11     │
-│ MSFT   ┆ 2021-12-31 00:00:00 ┆ 3.3618e11     │
-│ MSFT   ┆ 2022-12-31 00:00:00 ┆ 3.9654e11     │
-│ MSFT   ┆ 2023-12-31 00:00:00 ┆ 4.2383e11     │
-│ MSFT   ┆ 2024-12-31 00:00:00 ┆ 4.9024e11     │
-└────────┴─────────────────────┴───────────────┘
+  (8 rows × 3 cols)
+shape: (8, 3)
+┌────────┬─────────────────────┬────────────────────┐
+│ entity ┆ time                ┆ dbl(edgar.revenue) │
+│ ---    ┆ ---                 ┆ ---                │
+│ str    ┆ datetime[μs]        ┆ f64                │
+╞════════╪═════════════════════╪════════════════════╡
+│ AAPL   ┆ 2021-12-31 00:00:00 ┆ 7.3163e11          │
+│ AAPL   ┆ 2022-12-31 00:00:00 ┆ 7.8866e11          │
+│ AAPL   ┆ 2023-12-31 00:00:00 ┆ 7.6657e11          │
+│ AAPL   ┆ 2024-12-31 00:00:00 ┆ 7.8207e11          │
+│ MSFT   ┆ 2021-12-31 00:00:00 ┆ 3.3618e11          │
+│ MSFT   ┆ 2022-12-31 00:00:00 ┆ 3.9654e11          │
+│ MSFT   ┆ 2023-12-31 00:00:00 ┆ 4.2383e11          │
+│ MSFT   ┆ 2024-12-31 00:00:00 ┆ 4.9024e11          │
+└────────┴─────────────────────┴────────────────────┘
 trail> lag(edgar.revenue)
   Error: E-FUNC-ARITY lag takes 2..2 args, got 1
 trail> edgar.bogus_field
@@ -560,15 +543,16 @@ trail> edgar.bogus_field
 
 ```
 trail> model qtr2 at quarterly { export rev = quarterly.edgar.revenue }
-WARN  W-PIT-PARTIAL 9 row(s) carry no '__date:filing_date' coordinate; placing those at period-end (naive)
-  (29 rows × 3 cols)
+WARN  W-EDGAR-PERIOD-GAP AAPL has no quarterly data for 2020 in the requested 2020..2024 window; the 24 most-recent quarters fetched do not reach that far back (raise the 'periods' option to fetch more)
+WARN  W-EDGAR-PERIOD-GAP MSFT has no quarterly data for 2020 in the requested 2020..2024 window; the 24 most-recent quarters fetched do not reach that far back (raise the 'periods' option to fetch more)
+WARN  W-PIT-PARTIAL 8 row(s) carry no '__date:filing_date' coordinate; placing those at period-end (naive)
+  (28 rows × 3 cols)
 shape: (10, 3)
 ┌────────┬─────────────────────┬───────────┐
 │ entity ┆ time                ┆ rev       │
 │ ---    ┆ ---                 ┆ ---       │
 │ str    ┆ datetime[μs]        ┆ f64       │
 ╞════════╪═════════════════════╪═══════════╡
-│ AAPL   ┆ 2020-12-31 00:00:00 ┆ 6.4698e10 │
 │ AAPL   ┆ 2021-03-31 00:00:00 ┆ 1.1144e11 │
 │ AAPL   ┆ 2021-06-30 00:00:00 ┆ 8.9584e10 │
 │ AAPL   ┆ 2021-09-30 00:00:00 ┆ 8.1434e10 │
@@ -578,8 +562,9 @@ shape: (10, 3)
 │ AAPL   ┆ 2022-09-30 00:00:00 ┆ 8.2959e10 │
 │ AAPL   ┆ 2022-12-31 00:00:00 ┆ 9.0146e10 │
 │ AAPL   ┆ 2023-03-31 00:00:00 ┆ 1.1715e11 │
+│ AAPL   ┆ 2023-06-30 00:00:00 ┆ 9.4836e10 │
 └────────┴─────────────────────┴───────────┘
-  ... 9 rows omitted ...
+  ... 8 rows omitted ...
 shape: (10, 3)
 ┌────────┬─────────────────────┬───────────┐
 │ entity ┆ time                ┆ rev       │
@@ -599,8 +584,8 @@ shape: (10, 3)
 └────────┴─────────────────────┴───────────┘
 ```
 
-- **Row count is 29 (AAPL 17 + MSFT 12), not tickers × years × 4.** The driver fetches the N most-recent quarters (rolling), so the quarterly window slides as new quarters are published and the oldest rows can leave it — the quarterly analogue of §4's gap (MSFT's series starts a year later, at 2021-03-31). Quarters EDGAR didn't publish for the window are simply absent (see the MSFT tail: 2022-09-30, 2023-09-30, and 2024-09-30 are missing).
-- **PIT (as-of filing date) placement:** the config's `pit: auto` places each row as of its 10-K/10-Q filing date. The `WARN` says 9 rows (the fiscal-Q4/annual rows) carry no filing-date coordinate and are placed at period-end (naive) instead. The same model under `pit: naive` (everything at period-end) returns **32 rows** — do not "fix" the discrepancy; it is the PIT placement behavior.
+- **Row count is 28 (AAPL 16 + MSFT 12), not tickers × years × 4.** The driver fetches the N most-recent quarters (rolling), so the quarterly window slides as new quarters are published and the oldest rows can leave it — the quarterly analogue of §4's gap (MSFT's series starts a year later, at 2021-03-31). Quarters EDGAR didn't publish for the window are simply absent (see the MSFT tail: 2022-09-30, 2023-09-30, and 2024-09-30 are missing).
+- **PIT (as-of filing date) placement:** the config's `pit: auto` places each row as of its 10-K/10-Q filing date. The `WARN` says 8 rows (the fiscal-Q4/annual rows) carry no filing-date coordinate and are placed at period-end (naive) instead. The same model under `pit: naive` (everything at period-end) returns **31 rows** — do not "fix" the discrepancy; it is the PIT placement behavior.
 - The model is written on one line here for compactness. Multi-line bodies work too: the REPL keeps reading (`  ...>`) until the braces close.
 
 ---
@@ -609,14 +594,15 @@ shape: (10, 3)
 
 ```
 trail> signal s = edgar.revenue > 200000000000
-  (9 rows × 3 cols)
-shape: (9, 3)
+WARN  W-EDGAR-PERIOD-GAP AAPL has no annual data for 2020 in the requested 2020..2024 window; the 6 most-recent fiscal years fetched do not reach that far back (raise the 'periods' option to fetch more)
+WARN  W-EDGAR-PERIOD-GAP MSFT has no annual data for 2020 in the requested 2020..2024 window; the 6 most-recent fiscal years fetched do not reach that far back (raise the 'periods' option to fetch more)
+  (8 rows × 3 cols)
+shape: (8, 3)
 ┌────────┬─────────────────────┬───────┐
 │ entity ┆ time                ┆ s     │
 │ ---    ┆ ---                 ┆ ---   │
 │ str    ┆ datetime[μs]        ┆ bool  │
 ╞════════╪═════════════════════╪═══════╡
-│ AAPL   ┆ 2020-12-31 00:00:00 ┆ true  │
 │ AAPL   ┆ 2021-12-31 00:00:00 ┆ true  │
 │ AAPL   ┆ 2022-12-31 00:00:00 ┆ true  │
 │ AAPL   ┆ 2023-12-31 00:00:00 ┆ true  │
@@ -629,14 +615,15 @@ shape: (9, 3)
 trail> universe big = stocks where edgar.revenue > 200000000000
   (no output)
 trail> model m on big { export r = edgar.revenue }
-  (7 rows × 3 cols)
-shape: (7, 3)
+WARN  W-EDGAR-PERIOD-GAP AAPL has no annual data for 2020 in the requested 2020..2024 window; the 6 most-recent fiscal years fetched do not reach that far back (raise the 'periods' option to fetch more)
+WARN  W-EDGAR-PERIOD-GAP MSFT has no annual data for 2020 in the requested 2020..2024 window; the 6 most-recent fiscal years fetched do not reach that far back (raise the 'periods' option to fetch more)
+  (6 rows × 3 cols)
+shape: (6, 3)
 ┌────────┬─────────────────────┬───────────┐
 │ entity ┆ time                ┆ r         │
 │ ---    ┆ ---                 ┆ ---       │
 │ str    ┆ datetime[μs]        ┆ f64       │
 ╞════════╪═════════════════════╪═══════════╡
-│ AAPL   ┆ 2020-12-31 00:00:00 ┆ 2.7452e11 │
 │ AAPL   ┆ 2021-12-31 00:00:00 ┆ 3.6582e11 │
 │ AAPL   ┆ 2022-12-31 00:00:00 ┆ 3.9433e11 │
 │ AAPL   ┆ 2023-12-31 00:00:00 ┆ 3.8328e11 │
@@ -646,9 +633,9 @@ shape: (7, 3)
 └────────┴─────────────────────┴───────────┘
 ```
 
-- `signal <name> = <expr>` — a one-export, no-score model: a boolean series over the full panel (9 rows).
-- `universe <name> = stocks where <predicate>` — a named filter over the panel (prints no output). `model <name> on <universe> { export ... }` runs an export on it: 7 rows here (AAPL all 5 years above the $200B threshold; MSFT only 2023–2024).
-- **Scope:** a `signal` declared after a `universe` evaluates inside that universe (captured: the same signal returns the universe's 7 rows after `universe big`, versus the full panel's 9 rows in a fresh session). Declare it before the universe if you want the full panel.
+- `signal <name> = <expr>` — a one-export, no-score model: a boolean series over the full panel (8 rows).
+- `universe <name> = stocks where <predicate>` — a named filter over the panel (prints no output). `model <name> on <universe> { export ... }` runs an export on it: 6 rows here (AAPL above the $200B threshold in every year present; MSFT only 2023–2024).
+- **Scope:** a `signal` declared after a `universe` evaluates inside that universe (captured: the same signal returns the universe's 6 rows after `universe big`, versus the full panel's 8 rows in a fresh session). Declare it before the universe if you want the full panel.
 
 ---
 
@@ -670,13 +657,12 @@ and `trail-coldcache.yaml` — a copy of `trail.yaml` differing only in `cache_d
 
 ```
 $ time trail run first.trail --model rev_frame --config trail-coldcache.yaml
-shape: (9, 3)
+shape: (8, 3)
 ┌────────┬─────────────────────┬───────────┐
 │ entity ┆ time                ┆ rev       │
 │ ---    ┆ ---                 ┆ ---       │
 │ str    ┆ datetime[μs]        ┆ f64       │
 ╞════════╪═════════════════════╪═══════════╡
-│ AAPL   ┆ 2020-12-31 00:00:00 ┆ 2.7452e11 │
 │ AAPL   ┆ 2021-12-31 00:00:00 ┆ 3.6582e11 │
 │ AAPL   ┆ 2022-12-31 00:00:00 ┆ 3.9433e11 │
 │ AAPL   ┆ 2023-12-31 00:00:00 ┆ 3.8328e11 │
@@ -686,17 +672,17 @@ shape: (9, 3)
 │ MSFT   ┆ 2023-12-31 00:00:00 ┆ 2.1192e11 │
 │ MSFT   ┆ 2024-12-31 00:00:00 ┆ 2.4512e11 │
 └────────┴─────────────────────┴───────────┘
-real    0m4.315s
-user    0m2.504s
-sys     0m0.264s
+real    0m5.202s
+user    0m1.650s
+sys     0m0.310s
 
 $ time trail run first.trail --model rev_frame --config trail-coldcache.yaml   # second run
-real    0m1.681s
-user    0m2.492s
-sys     0m0.259s
+real    0m1.871s
+user    0m1.310s
+sys     0m0.250s
 
 $ du -sh .edgar-cache-cold
-672K    .edgar-cache-cold
+676K    .edgar-cache-cold
 ```
 
 The first run fetches from `data.sec.gov`; the second is fully local. (Absolute times vary with your network — the cold/warm gap is the point.)
@@ -712,12 +698,12 @@ ERROR CONFIG E-EDGAR-IDENTITY SEC fair-access requires an identity; set options.
 
 (`trail-noid.yaml` = the generated config with the `identity:` line removed. The error also names the `EDGAR_IDENTITY` environment-variable fallback.)
 
-**Unknown ticker** — also a coded config error, and in the REPL it does not end the session:
+**Unknown ticker** — also a coded config error, and in the REPL it does not end the session (here `options.tickers` is `[ZZZZZZZ]`):
 
 ```
 trail> edgar.revenue
-  Error: E-EDGAR-TICKER no SEC filer matches ticker 'ZZZZZZZ'; check options.tickers
-  (EDGAR keys filers by the ticker on their own filings, not by exchange symbol)
+  Error: E-EDGAR-TICKER no SEC filer matches ticker 'ZZZZZZZ'; check options.tickers (EDGAR keys filers by the ticker on their own filings, not by exchange symbol)
+trail>
 ```
 
 ### 9.3 MCP server — *flag: a protocol server, driven from a client script, not the REPL*
@@ -831,13 +817,12 @@ print(result.is_result, result.is_error)
 print(result.value)
 EOF
 True False
-shape: (9, 3)
+shape: (8, 3)
 ┌────────┬─────────────────────┬───────────────┐
-│ entity ┆ time                ┆ __repl_result │
+│ entity ┆ time                ┆ edgar.revenue │
 │ ---    ┆ ---                 ┆ ---           │
 │ str    ┆ datetime[μs]        ┆ f64           │
 ╞════════╪═════════════════════╪═══════════════╡
-│ AAPL   ┆ 2020-12-31 00:00:00 ┆ 2.7452e11     │
 │ AAPL   ┆ 2021-12-31 00:00:00 ┆ 3.6582e11     │
 │ AAPL   ┆ 2022-12-31 00:00:00 ┆ 3.9433e11     │
 │ AAPL   ┆ 2023-12-31 00:00:00 ┆ 3.8328e11     │
