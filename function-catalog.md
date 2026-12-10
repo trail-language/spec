@@ -11,8 +11,8 @@ functions, classified by how each fits Trail's execution model. Three tiers:
 - **R - Registered.** Needs matrix algebra, iteration, or state - the whitelisted Python
   escape hatch.
 
-Everything marked **D** below is implemented and tested (`tests/test_stdlib.py` expands all stdlib macros
-(tests expand every stdlib macro to primitives). Everything marked **P** is a live primitive. **R** items are noted for later.
+Everything marked **D** below is implemented and tested - `tests/test_stdlib.py` expands every
+stdlib macro to primitives. Everything marked **P** is a live primitive. **R** items are noted for later.
 
 ---
 
@@ -75,6 +75,10 @@ Everything marked **D** below is implemented and tested (`tests/test_stdlib.py` 
 | `xs_mad(x)` | D | `xs_median(abs(x-xs_median(x)))` |
 | `robust_zscore(x)` | D | `(x-xs_median)/(1.4826*xs_mad)` |
 | `ntile(x,k)`, `neutralize(x,f)` | D | quantile bucketing, single-factor residual (stdlib/factor.trail) |
+| `xs_pvar(x)` | D | population variance, `xs_mean(x*x) - xs_mean(x)*xs_mean(x)` (stdlib/factor.trail) |
+| `xs_cov(a,b)` | D | `xs_mean(a*b) - xs_mean(a)*xs_mean(b)` (stdlib/factor.trail) |
+| `xs_corr(a,b)` | D | `xs_cov(a,b) / sqrt(xs_pvar(a)*xs_pvar(b))` (stdlib/factor.trail) |
+| `ic(signal, fwd)` | D | information coefficient, `xs_corr(signal, fwd)` (stdlib/factor.trail) |
 | `rank_gauss` | R | rank→normal (the probit is now the `norm_ppf` primitive; a derived form is possible) |
 
 ## 6. Statistics - time-series (per entity, trailing window)
@@ -89,6 +93,10 @@ Everything marked **D** below is implemented and tested (`tests/test_stdlib.py` 
 | `autocorr(x,k,n)` | D | `roll_corr(x, lag(x,k), n)` |
 | `ewm_mean`, `ewm_std` | P | implemented (decay recurrence); `roll_kurt` future |
 | `ts_mean`, `ts_std`, `ts_min` | P | **whole-series** reducers: collapse each entity's full time axis to one value (mean / sample std / min) and broadcast back (not window, not expanding; retrospective, so not PIT-causal) |
+| `yoy(x)` | D | `x / lag(x,1) - 1` - year-over-year change (stdlib/timeseries.trail) |
+| `avg2(x)` | D | `(x + lag(x,1)) / 2` - two-point average; the prescribed fix for a bare `flow`/`stock` division (`W-KIND-STOCK-FLOW`) |
+| `cagr(x, n)` | D | compound annual growth rate over `n` periods, sign-aware on the growth path (stdlib/timeseries.trail) |
+| `increase(x, n)` | D | net growth over the denominator of `cagr`, same sign handling (stdlib/timeseries.trail) |
 
 ## 6a. Risk & performance (per entity, whole-series over a return series)
 
@@ -134,6 +142,7 @@ Built on the `ts_*` reducers + `cumprod`/`cummax`. The equity curve is built int
 | `indicator(cond)` | D | `1 if cond else 0` |
 | `between(x,lo,hi)` | D | `x>=lo and x<=hi` |
 | `decay_linear` | P | implemented (linearly-weighted rolling) |
+| `count_true(c)` | P | count of true flags, treating null as false - the null-tolerant complement of `count` |
 | `scale(x)` | D | L1-normalize, `x/xs_sum(abs(x))` (stdlib/factor.trail) |
 | `rank_gauss` | R | rank→normal (the probit is now the `norm_ppf` primitive; a derived form is possible) |
 
@@ -162,9 +171,9 @@ downsample bucket (a list of values); `kind` supplies the default, any library r
 | Function | Tier | Definition |
 |---|---|---|
 | `resample(x, freq, agg)` | P | re-bucket to `freq`, reduce each bucket by `agg` (downsample) |
-| `to_annual/quarterly/monthly/daily(x)` | D | `resample` to that frequency, `agg` = kind default |
+| `to_annual/quarterly/monthly/daily(x)` | P | engine op: `resample` to that frequency, `agg` = kind default (`ops.py`; an explicit `agg` overrides the kind default) |
 | `asof(x)` | P | upsample: carry the last known value forward (backward as-of join) |
-| `ttm(x)`, `trailing(x, w)` | D | trailing-window transform, kind-aware (flow sum, stock last) |
+| `ttm(x)`, `trailing(x, w)` | P | engine ops: trailing-window transform, kind-aware (flow sum, stock last) (`ops.py`) |
 | `sply(x)` | D (post-1.0 - not yet implemented) | same period last year |
 | `roll_*(x, "1y")` | P | duration-string windows on the rolling reducers |
 
@@ -187,6 +196,22 @@ They double as general calendar factors and as the reduction inside an alignment
 | `year(t)`, `month(t)`, `quarter(t)`, `day(t)` | P | calendar-component extraction |
 | `truncate(t, "1y"\|"1mo"\|…)` | P | truncate a datetime to a duration bucket |
 | `datediff(a, b [, unit])` | P | whole units between two datetimes (`days`\|`hours`\|`minutes`\|`seconds`, default `days`) |
+
+## 14. Financial ratios & model-level operators
+
+The ratio macros are plain compositions (`stdlib/core.trail`); the model-level operators are
+engine ops that the compiler lowers against the model's own score blocks.
+
+| Function | Tier | Definition |
+|---|---|---|
+| `gross_margin(gross_profit, revenue)` | D | `gross_profit / revenue` (stdlib/core.trail) |
+| `net_margin(net_income, revenue)` | D | `net_income / revenue` (stdlib/core.trail) |
+| `operating_margin(operating_income, revenue)` | D | `operating_income / revenue` (stdlib/core.trail) |
+| `current_ratio(current_assets, current_liabilities)` | D | `current_assets / current_liabilities` (stdlib/core.trail) |
+| `excess_return(r, benchmark)` | D | `r - benchmark` (stdlib/core.trail) |
+| `sharpe(r, n)` | D | `roll_mean(r,n) / roll_std(r,n)` - the **rolling** form; `ann_sharpe` in §6a is the whole-series one |
+| `weighted_score()` | P | engine op (0 args): weighted rollup of the model's `score` blocks, honouring the model's `on_missing`. Legal only as the complete RHS of a model assignment - anywhere else is `E-MODEL-CONTEXT` (reference §9) |
+| `fwd_return(h)` | reserved *(post-1.0 - not implemented)* | forward `h`-period return; belongs to `learn.target`, which is post-1.0. Not in `ops.py` and not in the stdlib: outside `learn.target` it is `E-FWD-CONTEXT`, and no code path resolves it. Do not call it |
 
 ---
 
