@@ -25,7 +25,7 @@ from "parses" to "executes" is a MINOR change; changing already-executing behavi
 
 Each release is a git tag `vMAJOR.MINOR.PATCH` with a dated entry summarizing the change and its
 version-class (major/minor/patch). The reference implementation
-([`trail-py`](https://github.com/trail-language/trail-py)) declares the highest spec version it
+([`trail-lang`](https://github.com/trail-language/trail-lang)) declares the highest spec version it
 conforms to.
 
 ## Standard library

@@ -1,7 +1,7 @@
 # The Trail Language Reference
 
 **Version:** 1.0.0 · 2026-07-18
-**Status:** Normative. The 1.0 core is implemented and executes: expressions and built-ins (§7), user functions (`def`, §8.8), `universe`/`model`/`score`/`signal`, multi-source resolution with per-cell coalescing and the `@` field-reference qualifiers (§5, §6.3), point-in-time cross-frequency alignment (§4.4-§4.5), the temporal/calendar operators (§7.3), runtime configuration (§10), the data-source contract (§11), and the interactive dialect and discovery meta-commands (§1.3). Constructs that parse but whose *execution* is a post-1.0 extension point are labelled *(post-1.0)*: `strategy`/`backtest`/`learn` execution, cross-model export references, registered functions (§7.6, §11.5), the `@ asof`/`@ params` qualifiers, and provider vocabularies such as `bank.*` (§10.2, Appendix B). The data model is `(entity x time@frequency)`.
+**Status:** Normative. The 1.0 core is implemented and executes: expressions and built-ins (§7), user functions (`def`, §8.8), `universe`/`model`/`score`/`signal`, multi-source resolution with per-cell coalescing and the `@` field-reference qualifiers (§5, §6.3), point-in-time cross-frequency alignment (§4.4-§4.5), the temporal/calendar operators (§7.3), runtime configuration (§10), the data-source contract (§11), and the interactive dialect and discovery meta-commands (§1.3). Constructs that parse but whose *execution* is a post-1.0 extension point are labelled *(post-1.0)*: `strategy`/`backtest`/`learn` execution, cross-model export references, registered functions (§7.6, §11.5), and provider vocabularies such as `bank.*` (§10.2, Appendix B). The `@ asof`/`@ params` qualifiers are a different case: they do not parse - the parser rejects every selector other than `entity(...)` and `align(...)` (Appendix B). The data model is `(entity x time@frequency)`.
 
 This document is the authoritative specification of the Trail language: its lexical structure, data model, expression semantics, built-in functions, declarations, diagnostics, and runtime configuration.
 
@@ -49,7 +49,7 @@ The 1.0 core is a complete, executing language. Everything below is normative an
 
 | Status | Constructs |
 |---|---|
-| **1.0 (normative, executes)** | expressions and built-ins (§7); user-defined functions (`def`, §8.8); `universe`, `model`, `score`, `signal`; the frequency ladder and cross-frequency alignment at every context (`annual`/`quarterly`/`monthly`/…, §4.4); the point-in-time known-date model (§4.5); multi-source resolution - precedence chains, per-cell coalescing, and the `@ source` / `@ entity` / `@ align` field-reference qualifiers (§5, §6.3); the temporal/calendar operators (§7.3); `ttm`/`trailing`/`to_*`/`resample`/`asof` frequency transforms (§7.7); runtime config (§10); the data-source contract (§11); the interactive dialect and discovery meta-commands (§1.3); `import` source-level inclusion (§8.1); `strategy`/`backtest`/`learn` **parse** without execution |
+| **1.0 (normative, executes)** | expressions and built-ins (§7); user-defined functions (`def`, §8.8); `universe`, `model`, `score`, `signal`; the optional `track` prefix and persisted views (§8.9); the frequency ladder and cross-frequency alignment at every context (`annual`/`quarterly`/`monthly`/…, §4.4); the point-in-time known-date model (§4.5); multi-source resolution - precedence chains, per-cell coalescing, and the `@ source` / `@ entity` / `@ align` field-reference qualifiers (§5, §6.3); the temporal/calendar operators (§7.3); `ttm`/`trailing`/`to_*`/`resample`/`asof` frequency transforms (§7.7); runtime config (§10); the data-source contract (§11); the interactive dialect and discovery meta-commands (§1.3); `import` source-level inclusion (§8.1); `strategy`/`backtest`/`learn` **parse** without execution |
 | **post-1.0 (extension point)** | `strategy`/`backtest` execution (gates, fallback sleeves, exposure); `learn` execution and weight tables; cross-model export references (`MODEL.export`); registered functions (§7.6, §11.5); the `@ asof` and `@ params(...)` qualifiers and provider vocabularies such as `bank.*` (§10.2, Appendix B); `sply`, `roll_tail_mean`; execution semantics of `on_missing median` (parses; treated as `skip`, `W-MEDIAN-DEFERRED`) |
 
 An implementation MUST reject a construct it cannot execute using the diagnostics of §9 - never by silently ignoring it. Attempting to *execute* a parse-only construct raises `E-PHASE-DEFERRED`; a call to an unimplemented function name is `E-FUNC-UNKNOWN`.
@@ -125,11 +125,11 @@ Comments are not tokens; implementations MAY preserve them for formatting tools.
 The following cannot be used as assignment, score, model, universe, signal, or strategy names:
 
 ```
-and annual at backtest by cash costs daily def else equal export exposure
-fallback false for from gate hold_band hourly if import in learn median minute
-model monthly not on on_missing or pit_lag quarterly rebalance report score
-select signal skip strategy tbills to top true universe validate value weekly
-weight weighting weights where zero
+and annual at backtest benchmark by costs daily def desc else equal export
+exposure fallback false for from gate hold_band hourly if import in learn
+median method minute model monthly not on on_missing or pit_lag quarterly
+rebalance report score segment select signal skip strategy target to top track
+true universe validate value weekly weight weighting weights where zero
 ```
 
 Reserved words ARE permitted as trailing components of a dotted field path (`meta.value` is legal; `value = …` is not).
@@ -654,6 +654,8 @@ The **aggregation library** supplies the `agg` argument (the reduction applied t
 
 A program is one or more declarations. Universe/model/signal/strategy names share one program-level namespace; redeclaring a name is `E-NAME-REBOUND`. Declaration order does not matter for cross-declaration references; assignment order matters *within* a model.
 
+A `model` or `signal` may carry the optional **`track`** prefix (§8.9), which persists its result frame in a view store. It is a prefix on the declaration, not a declaration of its own, and it does not change the declaration's name, binding or meaning.
+
 ### 8.1 `import`
 
 ```trail
@@ -687,7 +689,7 @@ The `where` expression is an ordinary boolean expression over schema fields (and
 ### 8.3 `model`
 
 ```
-model NAME [on UNIVERSE] [at FREQ] {
+[track] model NAME [on UNIVERSE] [at FREQ] {
     [desc STRING]
     [on_missing skip|zero|median]
     (assignment | score | export)+
@@ -752,7 +754,7 @@ Output panel columns: `entity`, `period`, `checklist`, `quality_z`, `composite`.
 ### 8.4 `signal`
 
 ```
-signal NAME [on UNIVERSE] [at FREQ] = expr
+[track] signal NAME [on UNIVERSE] [at FREQ] = expr
 ```
 
 Sugar for a model with a single export of the same name:
@@ -887,7 +889,7 @@ A `def` binds a **non-recursive expression macro**. It is not a runtime function
 
 Because the derived layer is expressible this way, most of the function catalog - financial ratios, `beta`/`yoy`/`avg2`, hyperbolics, `sigmoid`/`signed_log`, finite-difference calculus, robust/rolling statistics, published factors, per-entity risk metrics - is Trail source in the standard library rather than engine code; the engine carries only the primitives (§7) and registered functions (§7.6). The bundled library ships as `stdlib/{math,stats,transform,calculus,geometry,factor,timeseries,risk,core}.trail` and is **implicitly loaded** by the pipeline (the CLI `--no-stdlib` opts out); `docs/function-catalog.md` classifies the full surface (primitive / derived / registered). The `timeseries` module holds the derived operators migrated out of the engine (`yoy`, `avg2`, `cagr`, `beta`, `pctile`, …); `factor` holds the cross-sectional factor toolkit (`ntile`, `scale`, `neutralize`, `xs_corr`, …); the `risk` module holds per-entity return-series metrics (`max_drawdown`, `ann_sharpe`, `sortino`, `calmar`) built on the whole-series reducers (§7.1). Discovery (§1.3) tags each function `primitive` or `derived`.
 
-### 8.9 `track` — persisted views *(post-1.0)*
+### 8.9 `track` — persisted views
 
 A `model` or `signal` prefixed with **`track`** is a **persisted view**: its result frame is written to a **view store** (a writeable provider, §10.2 rule 12) on first run and served back on later runs instead of being recomputed - until the program, the panel configuration, or the underlying source data changes, when it is recomputed. `track` is **semantically transparent**: referencing a tracked view always yields exactly the frame a fresh evaluation would - it is a memoization, not a new value - so adding or removing `track` never changes a program's meaning. With no view store reachable a tracked declaration still computes correctly, only without persisting.
 
@@ -898,7 +900,9 @@ track model scores at annual {
 }
 ```
 
-Recompute is **lazy and change-driven**: nothing runs until the next reference. If every dependency source reports no change since the view was built, the stored frame is served unchanged; if a source reports which input cells changed (the optional `changed_since` capability, §11.1), only the output cells that depend on them are recomputed and merged - the result identical to a full recompute. A source offering no change signal forces a whole-view recompute on any change. The runtime provides lifecycle operations to list stored views, delete one (forcing a full recompute on its next reference), and eagerly rebuild one.
+Recompute is **lazy and pull-based**: nothing runs until the next reference materializes the view. Staleness is the declaration's own AST hash plus a fingerprint of the panel configuration plus one freshness token per dependency source. If every dependency source reports no change since the view was built, the stored frame is served unchanged; if a source reports which input cells changed (the optional `changed_since` capability, §11.1), only the output cells that depend on them are recomputed and merged - the result identical to a full recompute. A source offering no change signal forces a whole-view recompute on any change. A stored view is itself a dependency: when a referenced view is rebuilt or deleted, its dependents are stale too.
+
+The runtime exposes three lifecycle operations over the store - list the stored views with their kind, columns, build time and sources; delete one stored view (which forces a full recompute on its next reference); and drop-then-eagerly-rebuild one. A view name must match `^[A-Za-z0-9_-]+$`, since it becomes a filename under the store directory; anything else is `E-VIEW-NAME` (§9).
 
 ---
 
@@ -935,6 +939,7 @@ Validators and the runtime MUST report at minimum the following. Errors block co
 | `E-PROVIDER-NAME` | error | config | a `providers` name not matching `^[A-Za-z0-9_-]+$` (§10.2 rule 12) | `providers: { a.b: … }` |
 | `E-PROVIDER-DRIVER` | error | config | a view-store `driver` neither a registered `trail.providers` name nor a resolvable dotted path | `driver: nosuch` |
 | `E-PROVIDER-OPTIONS` | error | config | a view-store provider missing a required option (e.g. local-disk `dir`) | |
+| `E-EDGAR-IDENTITY` | error | config | an `edgar` source configured with neither `options.identity` nor the `EDGAR_IDENTITY` environment fallback (SEC fair-access requires one) | a `trail.yaml` with `driver: edgar` and no `identity:` |
 | `E-VIEW-NAME` | error | run | a `drop`/`refresh` view name not matching `^[A-Za-z0-9_-]+$` (path-traversal guard) | `drop("../x")` |
 | `E-SOURCE-PANEL` | error | load | a source panel lacks `entity`/`time`, or (under `panel.strict`) any contract deviation | |
 | `E-SOURCE-EMPTY` | error | load | no configured source provides any requested field | |
@@ -952,10 +957,12 @@ Validators and the runtime MUST report at minimum the following. Errors block co
 | `E-PHASE-DEFERRED` | error | run | executing a construct whose execution is a post-1.0 extension point | `run --model <strategy>` |
 | `W-KIND-STOCK-FLOW` | warning | static | a bare `flow`/`stock` division without `avg2`/`lag` | `income.cogs / balance.inventory` |
 | `W-MEDIAN-DEFERRED` | warning | static | `on_missing median` parses but is treated as `skip` | |
+| `W-NULL-COND` | warning | static | one condition drives both a positive and a negated ternary; a null takes the `else` branch in both, so the two results disagree on exactly those rows (make it definite, e.g. `count_true(g) == 1`) | `score = raw if g else -1` with `grade = "OK" if not g else "BAD"` |
 | `W-UPSAMPLE-FLOW` | warning | load | a `flow`/`return`/`per_share` field upsampled by as-of (repeating a total mis-scales it; resample explicitly) | `income.revenue` at `daily` |
 | `W-SOURCE-PANEL` | warning | load | non-strict: a source panel deviated from the contract and was coerced | |
 | `W-GRID-COARSER` | warning | load | no source natively populates the target frequency; the grid keeps coarser resolution | `at daily` over annual-only sources |
 | `W-PIT-PARTIAL` | warning | load | some rows carry no known-date coordinate; those are placed at period-end (naive) | |
+| `W-COVERAGE-UNCHECKED` | warning | run | a tool that checks source coverage could not perform the check (config load or field extraction raised); the coverage result is unknown, not clean | an MCP `validate`/`run` call whose `config` cannot be loaded |
 
 A **score** case/else value that is not a numeric literal is a plain **syntax error** (the grammar requires `NUMBER`, §12); no diagnostic code is emitted for it. Reserved for future standardization and not currently emitted: `E-TYPE-ORDER` (ordered comparison on strings) and `E-ARG-STATIC` (non-literal window arguments). Codes present in pre-1.0 drafts and now **removed**: `E-PIN-UNSUPPORTED` (source pins execute), `E-DIM-UNKNOWN` (the dimension bridge is source-declared, §5.4), and `E-FREQ-UNWIRED`.
 
@@ -1015,7 +1022,7 @@ The **target frequency** is not a config key: it comes from each `model`/`signal
 9. **Point-in-time.** `panel.pit` is `auto` (default) or `naive` (a value outside that set is a config error). `auto` places each value by its known-date coordinate where a source supplies one; `naive` ignores all coordinates and places every value at its period-end. A single source may override globally-`auto` placement with the source option `options.pit: naive`. (`options.pit_lag`, where present, is an adapter-level convention: the adapter synthesizes a known-date = period-end + lag for a source that has none; it is not interpreted by the core config.)
 10. **`panel.periods`** bounds the `time` axis after loading (years or ISO dates); under `panel.pit: auto` this is the **decision** calendar (§4.5). It does not change PIT semantics.
 11. **CLI verbs.** `trail validate PATH` is config-free (pure static analysis) and `trail catalog [target]` reads only the registries (§1.3); the data-binding verbs read the config: `trail run PATH --model M [--config C] [--out …]` runs a model, `trail signal PATH --name N [--config C] [--out …]` runs a `signal` to its `(entity, time, N)` series (§8.4), and `trail describe PATH [--config C] [--model M] [--field F]` is a **discoverability** tool - it loads the configured sources and reports the available fields grouped by namespace and, for **low-cardinality categorical** fields, their distinct observed values with row counts (verbatim, unnormalized), answering "which `sector`/`exchange` strings does this source actually emit?" so an author can write a correct provider-specific expression. `--model` scopes `describe`'s panel to a model and its bound universe; `--field` narrows to one field. All data-binding verbs accept `--no-stdlib`. (`backtest` execution is post-1.0.)
-12. **View stores (providers)** *(post-1.0)*. The optional `providers` map binds names to **writeable view stores** that persist `track`ed views (§8.9), parallel to `sources`: a `driver` resolves by a registered `trail.providers` entry-point name or a dotted path (`E-PROVIDER-DRIVER` if neither), and `options` configure it (`E-PROVIDER-OPTIONS` for a missing required option). When none is configured the runtime provides a local-disk default beside the config. A provider name is the namespace under which its views are addressed and MUST match `^[A-Za-z0-9_-]+$` (`E-PROVIDER-NAME`).
+12. **View stores (providers)**. The optional `providers` map binds names to **writeable view stores** that persist `track`ed views (§8.9), parallel to `sources`: a `driver` resolves by a registered `trail.providers` entry-point name or a dotted path (`E-PROVIDER-DRIVER` if neither), and `options` configure it (`E-PROVIDER-OPTIONS` for a missing required option). When none is configured the runtime provides a local-disk default beside the config. A provider name is the namespace under which its views are addressed and MUST match `^[A-Za-z0-9_-]+$` (`E-PROVIDER-NAME`).
 
 ---
 
@@ -1211,11 +1218,11 @@ Implementations MUST parse with a deterministic algorithm (LALR(1) or equivalent
 See §3.2. Machine-readable list:
 
 ```
-and annual at backtest by cash costs daily def else equal export exposure
-fallback false for from gate hold_band hourly if import in learn median minute
-model monthly not on on_missing or pit_lag quarterly rebalance report score
-select signal skip strategy tbills to top true universe validate value weekly
-weight weighting weights where zero
+and annual at backtest benchmark by costs daily def desc else equal export
+exposure fallback false for from gate hold_band hourly if import in learn
+median method minute model monthly not on on_missing or pit_lag quarterly
+rebalance report score segment select signal skip strategy target to top track
+true universe validate value weekly weight weighting weights where zero
 ```
 
 ## Appendix B - Extension points and deferred-construct behavior

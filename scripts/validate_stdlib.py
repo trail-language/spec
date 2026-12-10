@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the canonical standard library against the reference implementation (trail-py).
+"""Validate the canonical standard library against the reference implementation (trail-lang).
 
 Confirms that every stdlib function parses, has a unique name, is non-recursive, and expands
 to engine PRIMITIVES only (no dangling references). Exits non-zero on any problem.
@@ -16,8 +16,8 @@ try:
     from trail.validate import KNOWN_FUNCTIONS
 except ImportError:
     sys.exit(
-        "trail-py (the reference implementation) is required:\n"
-        "  pip install 'trail-lang @ git+https://github.com/trail-language/trail-py.git'"
+        "trail-lang (the reference implementation) is required:\n"
+        "  pip install trail-lang"
     )
 
 
