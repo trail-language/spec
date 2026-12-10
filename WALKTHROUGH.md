@@ -1,70 +1,37 @@
 # Trail — end-to-end walkthrough (REPL-first)
 
-**How to use this guide:**
+**Prerequisites:**
 
-- **Python ≥ 3.11** (every command below runs on CPython 3.14).
-- **`trail-lang 0.19.1` + `trail-edgar 0.6.0`** (both on PyPI), installed with `pipx` in §1.
-- Running example throughout: **AAPL + MSFT, fiscal years 2020–2024**, SEC EDGAR via the `edgar` driver.
-- You need an SEC fair-access identity string (`"Your Name your.email@example.com"`). It appears as the `$EDGAR_IDENTITY` placeholder — substitute your own value in local files and never commit it.
-- **Everything is REPL-driven.** Setup is two `pipx` commands plus one `trail init` prompt; every data section below is a live REPL session. No hand-written YAML, no script files, no CSVs.
-- Every output block below is a verbatim terminal capture from a fresh install of exactly these versions (identity redacted). The REPL captures were taken through a unix pty — how to reproduce that on other platforms: §10.
+- **Python ≥ 3.11**
+- **[pipx](https://pipx.pypa.io)**
+
+Running example throughout: **AAPL + MSFT, fiscal years 2020–2024**, SEC EDGAR via the `edgar` driver. Setup is two `pipx` commands and one `trail init` answer; every data section below is a live REPL session. No hand-written YAML, no script files, no CSVs.
+
+`trail init` (§2) asks for an SEC fair-access identity string (`"Your Name your.email@example.com"`) — SEC requires one to identify automated callers. It appears below as the `$EDGAR_IDENTITY` placeholder; substitute your own and never commit it.
 
 ---
 
 ## 1. Setup (pipx)
 
-Two commands. `trail-edgar` is a **driver library** — it provides the `edgar` source driver's entry point and has no CLI of its own — so it is **injected** into the `trail-lang` environment rather than installed as a standalone app:
-
 ```
 $ pipx install trail-lang
-done! ✨ 🌟 ✨
-  installed package trail-lang 0.19.1, installed using Python 3.14.4
-  These apps are now globally available
-    - trail
-
 $ pipx inject trail-lang trail-edgar
-done! ✨ 🌟 ✨
-  injected package trail-edgar into venv trail-lang
 ```
 
-Verify:
-
-```
-$ trail --version
-trail 0.19.1
-```
-
-That is the entire install. `prompt_toolkit` is a core dependency of `trail-lang` as of 0.19.0, so `trail repl` works out of the box — there is no extra install step.
-
-**Why not `pipx install trail-edgar` on its own?** It's a library, not an app — pipx refuses (exit 1):
-
-```
-No apps associated with package trail-edgar. Try again with '--include-deps'
-to include apps of dependent packages, which are listed above. If you are
-attempting to install a library, pipx should not be used. Consider using pip
-or a similar tool instead.
-```
-
-(The full output then lists the CLI apps of its dependent packages — including the `trail` app that belongs to `trail-lang` itself — before exiting.)
-
-**Upgrading:** `pipx install --force trail-lang` upgrades in place and preserves injected packages; re-run `pipx inject trail-lang trail-edgar` afterwards to refresh the driver.
+`trail-edgar` is a driver *library*, not an app — it provides the `edgar` source driver's entry point and has no CLI of its own — so it is injected into the `trail-lang` environment rather than installed standalone. That is the whole install: `prompt_toolkit` is a core dependency, so `trail repl` works immediately.
 
 ---
 
 ## 2. Config — `trail init edgar` (the only config step)
 
-Config is produced by the driver, not written by hand. `trail init <driver>` discovers the installed driver package and prompts for that driver's options; every prompt has a sensible default, so just press Enter:
+Config is produced by the driver, not written by hand. `trail init <driver>` discovers the installed driver package and asks only for what it cannot supply itself — for `edgar`, just your SEC identity:
 
 ```
 $ trail init edgar
 trail-edgar 0.6.0 found (driver: edgar)
 SEC fair-access identity ("Your Name your.email@example.com"): $EDGAR_IDENTITY
-Tickers (comma-separated) [AAPL,MSFT]: 
-Years (start,end) [2020,2024]: 
 wrote trail.yaml
 ```
-
-(Identity typed; tickers and years accept the defaults on Enter.)
 
 It writes a commented, self-documenting `trail.yaml` (identity redacted here):
 
@@ -86,7 +53,7 @@ panel:
   strict: false
 ```
 
-A flag form skips the prompts (for automation):
+Everything else takes a default: tickers `AAPL,MSFT`, years `2020,2024`. Edit the written file to change them, or override at init time with the matching flags — which also skips the one prompt, for automation:
 
 ```
 $ trail init edgar --identity "$EDGAR_IDENTITY" --tickers AAPL,MSFT --years 2020,2024 --output trail-flag.yaml
@@ -102,32 +69,33 @@ Every section below runs `trail repl --config trail.yaml` from the directory con
 
 ## 3. The catalog (REPL)
 
-Start the REPL. The banner is shown in full once here and omitted in later sessions.
+Start the REPL. The banner is shown in full once here and omitted in later sessions. Its `Try:`
+hint is built from *this* session's fields, so it always names columns you can actually run.
 
 ```
 $ trail repl --config trail.yaml
   Trail REPL v0.19.1
   Expression language for financial indicators.
-  Try: income.revenue / balance.total_assets
-  Or:  margin = income.operating_income / income.revenue
-  Help:  ?  ?fields  ?functions  ?sources  ?income
+  Try: edgar.revenue / edgar.total_assets
+  Or:  ratio = edgar.revenue / edgar.total_assets
+  Help:  ?  ?fields  ?functions  ?sources  ?edgar
   Quit:  Ctrl-D or Ctrl-C twice
 
 trail> ?
-  (6 rows × 2 cols)
-shape: (6, 2)
-┌───────────┬────────┐
-│ namespace ┆ fields │
-│ ---       ┆ ---    │
-│ str       ┆ i64    │
-╞═══════════╪════════╡
-│ balance   ┆ 18     │
-│ cash      ┆ 8      │
-│ edgar     ┆ 40     │
-│ income    ┆ 14     │
-│ meta      ┆ 5      │
-│ price     ┆ 2      │
-└───────────┴────────┘
+  (6 rows × 3 cols)
+shape: (6, 3)
+┌───────────┬────────┬────────┐
+│ namespace ┆ fields ┆ served │
+│ ---       ┆ ---    ┆ ---    │
+│ str       ┆ i64    ┆ i64    │
+╞═══════════╪════════╪════════╡
+│ balance   ┆ 18     ┆ 0      │
+│ cash      ┆ 8      ┆ 0      │
+│ edgar     ┆ 40     ┆ 40     │
+│ income    ┆ 14     ┆ 0      │
+│ meta      ┆ 5      ┆ 4      │
+│ price     ┆ 2      ┆ 0      │
+└───────────┴────────┴────────┘
 trail> ?sources
   (1 rows × 2 cols)
 shape: (1, 2)
@@ -139,45 +107,45 @@ shape: (1, 2)
 │ edgar  ┆ edgar  │
 └────────┴────────┘
 trail> ? edgar
-  (40 rows × 2 cols)
-shape: (10, 2)
-┌─────────────────────────────────┬───────┐
-│ field                           ┆ kind  │
-│ ---                             ┆ ---   │
-│ str                             ┆ str   │
-╞═════════════════════════════════╪═══════╡
-│ edgar.accounts_payable          ┆ stock │
-│ edgar.accounts_receivable       ┆ stock │
-│ edgar.capex                     ┆ flow  │
-│ edgar.cash_and_equivalents      ┆ stock │
-│ edgar.cash_and_short_term_inve… ┆ stock │
-│ edgar.cff                       ┆ flow  │
-│ edgar.cfi                       ┆ flow  │
-│ edgar.cfo                       ┆ flow  │
-│ edgar.cogs                      ┆ flow  │
-│ edgar.common_stock              ┆ stock │
-└─────────────────────────────────┴───────┘
+  (40 rows × 3 cols)
+shape: (10, 3)
+┌─────────────────────────────────┬───────┬────────┐
+│ field                           ┆ kind  ┆ served │
+│ ---                             ┆ ---   ┆ ---    │
+│ str                             ┆ str   ┆ bool   │
+╞═════════════════════════════════╪═══════╪════════╡
+│ edgar.accounts_payable          ┆ stock ┆ true   │
+│ edgar.accounts_receivable       ┆ stock ┆ true   │
+│ edgar.capex                     ┆ flow  ┆ true   │
+│ edgar.cash_and_equivalents      ┆ stock ┆ true   │
+│ edgar.cash_and_short_term_inve… ┆ stock ┆ true   │
+│ edgar.cff                       ┆ flow  ┆ true   │
+│ edgar.cfi                       ┆ flow  ┆ true   │
+│ edgar.cfo                       ┆ flow  ┆ true   │
+│ edgar.cogs                      ┆ flow  ┆ true   │
+│ edgar.common_stock              ┆ stock ┆ true   │
+└─────────────────────────────────┴───────┴────────┘
   ... 20 rows omitted ...
-shape: (10, 2)
-┌─────────────────────────────────┬───────┐
-│ field                           ┆ kind  │
-│ ---                             ┆ ---   │
-│ str                             ┆ str   │
-╞═════════════════════════════════╪═══════╡
-│ edgar.retained_earnings         ┆ stock │
-│ edgar.revenue                   ┆ flow  │
-│ edgar.sga                       ┆ flow  │
-│ edgar.stock_issued              ┆ flow  │
-│ edgar.total_assets              ┆ stock │
-│ edgar.total_debt                ┆ stock │
-│ edgar.total_equity              ┆ stock │
-│ edgar.total_liabilities         ┆ stock │
-│ edgar.weighted_average_shares   ┆ stock │
-│ edgar.weighted_average_shares_… ┆ stock │
-└─────────────────────────────────┴───────┘
+shape: (10, 3)
+┌─────────────────────────────────┬───────┬────────┐
+│ field                           ┆ kind  ┆ served │
+│ ---                             ┆ ---   ┆ ---    │
+│ str                             ┆ str   ┆ bool   │
+╞═════════════════════════════════╪═══════╪════════╡
+│ edgar.retained_earnings         ┆ stock ┆ true   │
+│ edgar.revenue                   ┆ flow  ┆ true   │
+│ edgar.sga                       ┆ flow  ┆ true   │
+│ edgar.stock_issued              ┆ flow  ┆ true   │
+│ edgar.total_assets              ┆ stock ┆ true   │
+│ edgar.total_debt                ┆ stock ┆ true   │
+│ edgar.total_equity              ┆ stock ┆ true   │
+│ edgar.total_liabilities         ┆ stock ┆ true   │
+│ edgar.weighted_average_shares   ┆ stock ┆ true   │
+│ edgar.weighted_average_shares_… ┆ stock ┆ true   │
+└─────────────────────────────────┴───────┴────────┘
 trail> ? edgar.revenue
-  (2 rows × 2 cols)
-shape: (2, 2)
+  (3 rows × 2 cols)
+shape: (3, 2)
 ┌──────────┬───────────────┐
 │ property ┆ value         │
 │ ---      ┆ ---           │
@@ -185,13 +153,14 @@ shape: (2, 2)
 ╞══════════╪═══════════════╡
 │ column   ┆ edgar.revenue │
 │ kind     ┆ flow          │
+│ served   ┆ true          │
 └──────────┴───────────────┘
 ```
 
-- `?` — per-namespace field counts. The six namespaces are *advertised*; the columns actually usable in this session are the ones your driver publishes (§4) plus `meta.*`.
+- `?` — per-namespace field counts, and how many of each **this config serves**. Six namespaces are installed; only `edgar.*` (40) and most of `meta.*` (4 of 5) have a source behind them here. `income.*`, `balance.*`, `cash.*` and `price.*` come from the bundled demo fixture's vocabulary, which is installed with `trail-lang` but has no driver in this `trail.yaml` — hence `served = 0`. Referencing one is an error that names the cause (§11), not a crash.
 - `? <namespace>` — the namespace's fields (the REPL shows the first and last 10 rows; the `…` inside cells is the same truncation). `?fields` (87 rows) and `?functions` (152 rows) list the whole catalog the same way.
-- `? <field>` — a single column's details (name and `kind`: `flow` vs `stock` — matters for `ttm`, §6).
-- **The catalog is the source of truth for valid column names in this session** — use the names you see here (e.g. `edgar.revenue`), not the banner's `Try:` hint (see §11).
+- `? <field>` — a single column's details: name, `kind` (`flow` vs `stock` — matters for `ttm`, §6), and whether this config serves it.
+- **The catalog is the source of truth for valid column names in this session** — use the names it shows with `served = true`.
 
 ---
 
@@ -236,7 +205,15 @@ shape: (9, 3)
 └────────┴─────────────────────┴───────────┘
 ```
 
-- **9 rows, not 10 — MSFT has no 2020 row** (AAPL 5 + MSFT 4). The driver fetches the N most-recent fiscal years (N derived from the config's `years` window), and MSFT's most-recent-6 window (FY2021–FY2026) does not reach calendar 2020, so the requested year 2020 is silently dropped from its series. Requested years outside the driver's fetch window drop **silently (no warning)** — check row counts per ticker.
+- **Fewer rows than years × tickers — and the driver says so.** `years: [2020, 2024]` makes the driver fetch the 6 most-recent *fiscal* years. For a company whose fiscal year ends mid-calendar (MSFT: June) those 6 can start after 2020, so the early years come back empty. Each gap is reported:
+
+  ```
+  WARN  W-EDGAR-PERIOD-GAP MSFT has no annual data for 2020 in the requested 2020..2024 window;
+        the 6 most-recent fiscal years fetched do not reach that far back
+        (raise the 'periods' option to fetch more)
+  ```
+
+  Add `periods: 10` under `sources.edgar.options` to fetch deeper without widening the window, and the missing years arrive. (Which years are affected depends on when you run this — "most-recent" moves.)
 - Time key = **Dec 31 of the fiscal-year label**: AAPL FY2024 (ended 2024-09-30) and MSFT FY2024 (ended 2024-06-30) are both keyed `2024-12-31`.
 - `rev = edgar.revenue` is an assignment: `rev` becomes a named column you can use in later expressions.
 
@@ -624,7 +601,7 @@ shape: (10, 3)
 
 - **Row count is 29 (AAPL 17 + MSFT 12), not tickers × years × 4.** The driver fetches the N most-recent quarters (rolling), so the quarterly window slides as new quarters are published and the oldest rows can leave it — the quarterly analogue of §4's gap (MSFT's series starts a year later, at 2021-03-31). Quarters EDGAR didn't publish for the window are simply absent (see the MSFT tail: 2022-09-30, 2023-09-30, and 2024-09-30 are missing).
 - **PIT (as-of filing date) placement:** the config's `pit: auto` places each row as of its 10-K/10-Q filing date. The `WARN` says 9 rows (the fiscal-Q4/annual rows) carry no filing-date coordinate and are placed at period-end (naive) instead. The same model under `pit: naive` (everything at period-end) returns **32 rows** — do not "fix" the discrepancy; it is the PIT placement behavior.
-- The model is written as a **single-line brace block** — see §11 on multi-line input.
+- The model is written on one line here for compactness. Multi-line bodies work too: the REPL keeps reading (`  ...>`) until the braces close.
 
 ---
 
@@ -735,11 +712,12 @@ ERROR CONFIG E-EDGAR-IDENTITY SEC fair-access requires an identity; set options.
 
 (`trail-noid.yaml` = the generated config with the `identity:` line removed. The error also names the `EDGAR_IDENTITY` environment-variable fallback.)
 
-**Unknown ticker** — surfaces as a raw traceback (unhandled `CompanyNotFoundError`; a known rough edge), ending in:
+**Unknown ticker** — also a coded config error, and in the REPL it does not end the session:
 
 ```
-edgar.exceptions.CompanyNotFoundError: Company not found: 'ZZZZZZZ'
-  Tip: Search by name with find_company("...") or pass a CIK directly.
+trail> edgar.revenue
+  Error: E-EDGAR-TICKER no SEC filer matches ticker 'ZZZZZZZ'; check options.tickers
+  (EDGAR keys filers by the ticker on their own filings, not by exchange symbol)
 ```
 
 ### 9.3 MCP server — *flag: a protocol server, driven from a client script, not the REPL*
@@ -830,9 +808,16 @@ Ten tools; `schema` returns the namespace's field catalog as JSON.
 
 ## 10. Cross-platform & no-TTY
 
-**The pty caveat.** The REPL captures in this doc were taken by driving the REPL through a unix pty (`script(1)`) — that is how you script an interactive prompt. `script` is a unix utility (Linux `util-linux`; BSD variants on macOS have different flags) and does not exist on Windows. The transcripts are what a real terminal shows: run the same commands in a real terminal on any platform and you get the same output. The pty pipe is only how *these captures* were taken.
+**Piped input.** `trail repl` reads a non-TTY stdin directly — same statements, same results, plain output and no prompt:
 
-**Platform-neutral, no-TTY equivalent.** The REPL's engine is a plain class — usable from any script on any platform, no terminal required. Run it with the Python inside the `trail-lang` environment (for a pipx install, that interpreter lives under the venvs root printed by `pipx environment`):
+```
+$ printf 'edgar.revenue\nedgar.revenue / edgar.total_assets\n' | trail repl --config trail.yaml
+$ trail repl --config trail.yaml < session.trail
+```
+
+That is the simplest way to script a session or to re-run the blocks in this doc. Statements group by brace balance, so a multi-line `model { ... }` body works the same piped as it does typed.
+
+**Programmatic equivalent.** The REPL's engine is a plain class — usable from any script on any platform, no terminal required. Run it with the Python inside the `trail-lang` environment (for a pipx install, that interpreter lives under the venvs root printed by `pipx environment`):
 
 ```
 $ vroot=$(pipx environment | sed -n 's/^PIPX_LOCAL_VENVS=//p' | tail -1)
@@ -870,21 +855,33 @@ shape: (9, 3)
 
 ---
 
-## 11. Known limitations & not runnable here
+## 11. Known limitations
 
-- **The banner's `Try:` hint — use `edgar.revenue`, not `income.revenue`.** The banner advertises `income.revenue`, but a config-backed edgar panel exposes only `edgar.*` (40) + `meta.*` (5) columns. The catalog still advertises all six namespaces (`income` has 14 fields), so `income.revenue` passes validation and fails at the data layer. On 0.19.1 the error renders cleanly and the REPL keeps running:
+- **Later-phase declarations parse but do not run.** `backtest` and `learn` are accepted syntax; execution lands in a later phase. `trail validate` says so rather than passing in silence, and `trail run` refuses the name:
+
+  ```
+  $ trail validate strategy.trail
+  WARN  W-PHASE-DEFERRED backtest 'b' parses but does not execute; backtest execution lands in a later phase
+  OK
+
+  $ trail run strategy.trail --config trail.yaml --model b
+  ERROR E-PHASE-DEFERRED 'b' is a backtest; backtest execution lands in a later phase - run a model
+  ```
+
+- **Installed vocabulary is wider than any one config serves.** Installing `trail-lang` and a driver installs both their field namespaces, so `?` lists six while this config serves two (§3). Referencing an unserved field is an error with a name, not a crash:
 
   ```
   trail> income.revenue
-    Error: unable to find column "income.revenue"; valid columns: ["entity", "time", "edgar.accounts_payable", ...]
+    Error: E-FIELD-UNSERVED no configured source provides 'income.revenue'
+    (the model references it, so the run would fail downstream)
   ```
 
-  (column list trimmed.) Use the column names from `?` / `? edgar` instead.
-- **Statements are single-line.** The REPL submits each line as a complete statement; entering a multi-line model yields a per-line `PARSE ERROR` (`Unexpected token Token('$END', '')`). Keep models/universes/signals on one line, as in §7/§8.
-- **Piped stdin is rejected** — the REPL requires a TTY (prompt_toolkit). For non-interactive use, use the `ReplSession` API (§10) or `trail run`.
-- **`trail web` is not runnable** — on 0.19.1, `GET /` and `POST /api/sessions` both return 501 (`Unsupported method ('GET')` / `('POST')`).
-- **Out of scope** — other source drivers (funda/marketdata) are not covered by this walkthrough (edgar only); tests marked live/CI-only are excluded from offline verification.
+  `trail validate --config trail.yaml model.trail` runs the same check on a file, before any fetch.
+
+- **Fiscal-year reach.** The driver fetches the N most-recent fiscal years, not calendar years; see §4 for the `W-EDGAR-PERIOD-GAP` warning and the `periods` knob.
+
+- **Out of scope here** — other source drivers (funda/marketdata) are not covered by this walkthrough (edgar only); tests marked live/CI-only are excluded from offline verification.
 
 ---
 
-*`trail-lang 0.19.1` · `trail-edgar 0.6.0` · `mcp 1.30.0` (pinned — §9.3)*
+*MCP server pinned to `mcp 1.30.0` — §9.3.*
