@@ -75,10 +75,17 @@ sum           ::= product ( ( "+" | "-" ) product )*
 product       ::= power ( ( "*" | "/" | "%" ) power )*
 power         ::= unary ( "^" power )?                (* right-associative *)
 unary         ::= "-" unary | pinned
-pinned        ::= atom ( "@" NAME ( "(" expression ")" )? )?
-                                                     (* @ field qualifier: source pin (bare NAME),
-                                                        or selector entity("id") / align(expr);
-                                                        at most one per field reference *)
+pinned        ::= atom ( "@" ( "entity" "(" STRING ")" | "align" "(" expression ")" | NAME ) )?
+                                                     (* @ field qualifier, at most one per field
+                                                        reference and only on a field reference:
+                                                        a source pin (bare NAME), or one of exactly
+                                                        two selectors - entity("id") or align(expr).
+                                                        The selector set is CLOSED: any other
+                                                        selector name (asof, params, …) is
+                                                        rejected (reference §6.3). `entity` and
+                                                        `align` are not lexer keywords - they are
+                                                        recognised only in this position, so
+                                                        `x @ entity` remains a bare source pin. *)
 atom          ::= call | reference | literal | "(" expression ")"
 call          ::= NAME "(" ( argument ( "," argument )* )? ")" ( "by" dotted )?
 argument      ::= NAME "=" expression | expression

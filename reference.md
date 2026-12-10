@@ -406,7 +406,9 @@ Note on unary minus and `^`: `-x ^ 2` parses as `-(x ^ 2)` (power binds tighter)
 | `@ entity("<id>")` | quoted canonical entity id | read a specific entity's series and broadcast it across the grid | §4.7 |
 | `@ align(<temporal-expr>)` | temporal expression over the source's date columns | override the field's alignment coordinate (§4.5) | below |
 
-**Mutual exclusivity and stacking.** Source and entity are exclusive (a reference pins one axis, never both). A second `@` qualifier of any kind is rejected at parse time - chaining would silently drop the first. So `income.revenue @ edgar`, `income.revenue @ entity("SPY")`, and `income.revenue @ align(...)` are each legal, but `income.revenue @ edgar @ align(...)` is not. (The `@ asof` and `@ params(...)` selectors are reserved for post-1.0; Appendix B.)
+These three are the **only** accepted forms of the `@` qualifier: the selector set is **closed** at `entity` and `align`. A parenthesised selector with any other name is rejected at parse time - `x @ asof(d)` and `x @ params(…)` are syntax errors, not deferred constructs (§1.2, Appendix B). `entity` and `align` are not reserved words (§3.2): they are recognised only in the selector position, so a bare `x @ entity` is an ordinary source pin to a source named `entity`.
+
+**Mutual exclusivity and stacking.** Source and entity are exclusive (a reference pins one axis, never both). A second `@` qualifier of any kind is rejected at parse time - chaining would silently drop the first. So `income.revenue @ edgar`, `income.revenue @ entity("SPY")`, and `income.revenue @ align(...)` are each legal, but `income.revenue @ edgar @ align(...)` is not.
 
 **`@ align(<expr>)`** overrides a field's known-date coordinate (§4.5) with a temporal expression whose only free names are the resolving source's exposed date columns (given without the `__date:` prefix). It composes the temporal operators of §7.3:
 
