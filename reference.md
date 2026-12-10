@@ -1090,7 +1090,7 @@ A panel MAY also carry one or more reserved **date columns** under the `__date:`
 |---|---|
 | `field` | the canonical field |
 | `available` | whether the source serves it |
-| `strategy` | `direct` \| `derived` \| `raw` \| `unavailable` |
+| `strategy` | `direct` \| `derived` \| `raw` \| `meta` \| `unavailable` \| `unknown` - how the source obtains the field. `meta` is an entity attribute rather than a statement line; `unknown` is a field the source has no mapping for. Descriptive only: the engine does not branch on it |
 | `note` | free text |
 | `aligns_on` | the name of the source date column this field aligns on (a `__date:<name>` coordinate, given WITHOUT the prefix, e.g. `"filing_date"`); `None` = naive (§4.5) |
 
